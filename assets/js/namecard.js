@@ -1,0 +1,68 @@
+/* WishPics — Name Card Maker. Runs 100% in the browser: the chosen picture
+   is drawn on a canvas, the greeting + name are lettered over it, and the
+   result downloads as a PNG. Nothing is uploaded anywhere. */
+(function () {
+  var canvas = document.getElementById("nc-canvas");
+  if (!canvas) return;
+  var ctx = canvas.getContext("2d");
+  var W = canvas.width, H = canvas.height;
+  var nameInput = document.getElementById("nc-name");
+  var greetSel = document.getElementById("nc-greeting");
+  var tpls = Array.prototype.slice.call(document.querySelectorAll("[data-tpl]"));
+  var current = new Image();
+  var loaded = false;
+
+  function pick(btn) {
+    tpls.forEach(function (b) { b.classList.remove("sel"); });
+    btn.classList.add("sel");
+    loaded = false;
+    current = new Image();
+    current.onload = function () { loaded = true; draw(); };
+    current.src = btn.getAttribute("data-tpl");
+  }
+
+  function draw() {
+    ctx.fillStyle = "#FF8F00";
+    ctx.fillRect(0, 0, W, H);
+    if (loaded) {
+      var s = Math.max(W / current.width, H / current.height);
+      var w = current.width * s, h = current.height * s;
+      ctx.drawImage(current, (W - w) / 2, (H - h) / 2, w, h);
+    }
+    // soft dark band at the bottom for the name
+    var grad = ctx.createLinearGradient(0, H - 620, 0, H);
+    grad.addColorStop(0, "rgba(43,26,8,0)");
+    grad.addColorStop(1, "rgba(43,26,8,0.72)");
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, H - 620, W, 620);
+    // greeting at the bottom
+    ctx.textAlign = "center";
+    ctx.shadowColor = "rgba(0,0,0,0.45)";
+    ctx.shadowBlur = 18;
+    ctx.shadowOffsetY = 4;
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "700 118px Georgia, 'Times New Roman', serif";
+    ctx.fillText(greetSel.value, W / 2, H - 330);
+    // the name, in the brand colour
+    var name = (nameInput.value || "Your Name").trim();
+    ctx.fillStyle = "#FFCC80";
+    ctx.font = "700 96px Georgia, 'Times New Roman', serif";
+    ctx.fillText(name, W / 2, H - 180);
+    ctx.shadowColor = "transparent";
+    ctx.font = "400 40px Arial, sans-serif";
+    ctx.fillStyle = "rgba(255,255,255,0.85)";
+    ctx.fillText("Made free at WishPics", W / 2, H - 84);
+  }
+
+  tpls.forEach(function (b) { b.addEventListener("click", function () { pick(b); }); });
+  nameInput.addEventListener("input", draw);
+  greetSel.addEventListener("change", draw);
+  if (tpls.length) pick(tpls[0]);
+
+  document.getElementById("nc-download").addEventListener("click", function () {
+    var a = document.createElement("a");
+    a.download = "wishpics-name-card.png";
+    a.href = canvas.toDataURL("image/png");
+    a.click();
+  });
+})();
