@@ -84,6 +84,42 @@ if n_urls != expected:
 nc = read("name-card/index.html")
 if "nc-canvas" not in nc or "namecard.js" not in nc:
     fails.append("name-card tool incomplete")
+# Wave D: birthday & occasion calendar, coming-up strip, .ics export,
+# next-occasion card. Occasion matching uses only existing collection
+# tags, and NO occasion may carry an invented explicit date.
+for needle in ("occ-form", "occ-name", "occ-date", "occ-occasion", "data-occ-list",
+               "data-ics-export", "data-coming-wrap", "data-coming-strip",
+               "Birthday &amp; occasion calendar", "Coming up", "WP_OCCASIONS",
+               "calendar.js", "device only"):
+    if needle not in home:
+        fails.append(f"home: Wave D needle '{needle}' missing")
+for needle in ("data-next-occasion", "WP_OCCASIONS", "calendar.js"):
+    if needle not in nc:
+        fails.append(f"name-card: Wave D needle '{needle}' missing")
+import json as _json
+_m = re.search(r"window\.WP_OCCASIONS=(\[.*?\]);", home, re.S)
+if not _m:
+    fails.append("home: WP_OCCASIONS payload missing")
+else:
+    occ = _json.loads(_m.group(1))
+    if [o["slug"] for o in occ] != [c[0] for c in CATEGORIES]:
+        fails.append("WP_OCCASIONS: slugs are not exactly the existing collection tags")
+    if any(o["date"] is not None for o in occ):
+        fails.append("WP_OCCASIONS: an occasion carries an explicit date — none is published in the catalogue")
+    for o in occ:
+        first = BY_CAT[o["slug"]][0]
+        if o["greeting"] != first[5] or o["full"] != "/assets/img/" + first[2] + "/" + first[0] + ".jpg":
+            fails.append(f"WP_OCCASIONS {o['slug']}: image/greeting not the collection's existing first image")
+cal_js = read("assets/js/calendar.js")
+for needle in ("wpOccasionsV1", "localStorage", "RRULE:FREQ=YEARLY", "text/calendar",
+               "wishpics-occasions.ics"):
+    if needle not in cal_js:
+        fails.append(f"calendar.js: '{needle}' missing")
+if "window.open" in cal_js or "ADS_CONFIG" in cal_js:
+    fails.append("calendar.js: download must stay clean — no Smartlink wiring until keys land (CHAIN_OWED item 11)")
+privacy = read("privacy/index.html")
+if "Occasion Calendar" not in privacy:
+    fails.append("privacy: occasion calendar localStorage disclosure missing")
 
 if fails:
     print("\nFAILURES:")

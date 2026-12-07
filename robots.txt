@@ -1,3 +1,3 @@
 User-agent: *
 Allow: /
-Sitemap: https://wishpics.pages.dev/sitemap.xml
+Sitemap: https://wishes-images.pages.dev/sitemap.xml

@@ -12,7 +12,7 @@ astrology content anywhere — greetings only.
 import json, os, urllib.parse
 from data_images import CATEGORIES, CAT_BY_SLUG, IMAGES, BY_CAT, BY_SLUG, TOTAL_IMAGES
 
-BASE = "https://wishpics.pages.dev"
+BASE = "https://wishes-images.pages.dev"
 ROOT = os.path.dirname(os.path.abspath(__file__))
 CHECKED = "7 December 2026"
 INDEXNOW_KEY = "57b7661f6331eea6d0f602eaa39fae1c"
@@ -24,6 +24,33 @@ NAV = [("Good Morning", "/good-morning/"), ("Suprabhat", "/suprabhat/"),
        ("Diwali", "/happy-diwali/"), ("Name Card Maker", "/name-card/")]
 
 WEEKDAYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
+
+# Explicit occasion dates ("MM-DD") published in the catalogue's occasion
+# data. The catalogue publishes NO festival dates anywhere today, so this
+# stays EMPTY: an occasion with no explicit date here is never auto-picked
+# by the Next-Occasion Card. Never invent a festival date to fill this in.
+OCCASION_DATES = {}
+
+
+def occasions_json():
+    """Collection occasion tags for the calendar / next-occasion features:
+    slug, name, the greeting baked into the collection's first image, a
+    fitting image (that same first image) and its explicit date or None."""
+    out = []
+    for c in CATEGORIES:
+        ims = BY_CAT.get(c[0], [])
+        if not ims:
+            continue
+        im = ims[0]
+        out.append({"slug": c[0], "name": c[1], "greeting": im[5],
+                    "thumb": thumb_url(im), "full": img_url(im),
+                    "page": f"/{c[0]}/", "imagePage": page_url(im),
+                    "date": OCCASION_DATES.get(c[0])})
+    return json.dumps(out, ensure_ascii=False)
+
+
+def occasions_script():
+    return f"<script>window.WP_OCCASIONS={occasions_json()};</script>"
 
 
 def img_url(im):
@@ -171,7 +198,7 @@ DIRECTORY = [('Study & Scholarships',
    ('Party Questions Hub', 'https://party-questions.pages.dev', 'Clean party question games — every deck labelled & family-safe'),
    ('Crochet Library', 'https://crochet-library.pages.dev', 'Crochet stitch dictionary & free patterns'),
    ('Figurinhas', 'https://figurinhas.pages.dev', 'WhatsApp stickers & sticker maker'),
-   ('WishPics', 'https://wishpics.pages.dev', 'Good morning & wishes images for WhatsApp'),
+   ('WishPics', 'https://wishes-images.pages.dev', 'Good morning & wishes images for WhatsApp'),
    ('Whirlpop', 'https://whirlpop.pages.dev', 'Spin wheel & name picker'),
    ('PartyMint', 'https://partymint.pages.dev', 'Multiplayer party games on phones')]),
  ('Hub', [('WebMint', 'https://webmintpk.pages.dev', 'All our sites in one hub')])]
@@ -407,6 +434,9 @@ def home_page():
                                              "raksha-bandhan", "pongal-makar-sankranti", "guru-nanak-jayanti")]
     fest_cards = "".join(cat_card(c) for c in fest)
     gm_slugs = json.dumps([im[0] for im in gm])
+    occ_options = "".join(
+        f'<option value="{c[0]}"{" selected" if c[0] == "happy-birthday" else ""}>{esc(c[1])}</option>'
+        for c in CATEGORIES)
     body = f"""
 <section class="hero">
   <p class="kicker">Free greeting images for WhatsApp</p>
@@ -427,6 +457,27 @@ def home_page():
   <h2>Make it personal — a name card in under 30 seconds</h2>
   <p>Pick a morning picture, type any name — English or हिंदी — and download a personal good morning card, ready for WhatsApp. It runs entirely in your browser, and your last picture, greeting and name are remembered on this device only, so tomorrow's card takes seconds.</p>
   <p><a class="btn" href="/name-card/">Open the free Name Card Maker</a></p>
+</section>
+<section class="occ-calendar">
+  <h2>Birthday &amp; occasion calendar</h2>
+  <p>Never miss a birthday again: save the names and dates that matter to you and WishPics keeps them here, shows what is coming up next with a fitting picture, and exports them to your own calendar app. <strong>Saved on this device only</strong> — the names and dates live in your browser (localStorage), are never uploaded, and clearing your browser data removes them.</p>
+  <form id="occ-form" class="occ-form">
+    <label for="occ-name">Name</label>
+    <input id="occ-name" type="text" maxlength="40" placeholder="e.g. Priya, Mummy, Ahmed…" required>
+    <label for="occ-date">Date</label>
+    <input id="occ-date" type="date" required>
+    <label for="occ-occasion">Occasion</label>
+    <select id="occ-occasion">{occ_options}</select>
+    <button type="submit" class="btn">Save this date</button>
+  </form>
+  <ul class="occ-list" data-occ-list></ul>
+  <p><button type="button" class="btn ghost" data-ics-export>Export my dates (.ics)</button>
+  <span class="small">One file with every saved date as a yearly reminder — open it in Google Calendar, Apple Calendar or Outlook and your own calendar will remind you every year.</span></p>
+</section>
+<section data-coming-wrap hidden>
+  <h2>Coming up</h2>
+  <p class="small">Your next saved occasions, soonest first — each with a fitting picture from its collection, ready to send or turn into a name card.</p>
+  <div class="img-grid saved-grid" data-coming-strip></div>
 </section>
 <section data-fav-wrap hidden>
   <h2>My favourites</h2>
@@ -465,10 +516,11 @@ def home_page():
   <h2>Questions</h2>
   {faq_html(HOME_FAQS)}
 </section>
+{occasions_script()}
 """
     return page("Good Morning & Wishes Images — Free Download & WhatsApp Share — WishPics",
                 f"{TOTAL_IMAGES} original good morning, good night, birthday and festival wishes images in English and Hindi. Free full-size downloads and one-tap WhatsApp sharing.",
-                "/", body, faq_ld(HOME_FAQS))
+                "/", body, faq_ld(HOME_FAQS), '<script src="/assets/js/calendar.js" defer></script>')
 
 
 def name_card_page():
@@ -482,6 +534,7 @@ def name_card_page():
   <h1>Put your name on a <span>good morning card</span></h1>
   <p class="lede">Choose a picture, type a name, download a personal good morning card — free. Everything happens in your browser: your name is never uploaded anywhere.</p>
 </section>
+<p class="next-occasion" data-next-occasion hidden></p>
 <section class="tool">
   <div class="tool-controls">
     <label>1. Choose a picture</label>
@@ -505,10 +558,11 @@ def name_card_page():
   </div>
 </section>
 """
+    body += occasions_script()
     ld = breadcrumb_ld([("WishPics", "/"), ("Name Card Maker", "/name-card/")])
     return page("Name Card Maker — Put Your Name on a Good Morning Card — WishPics",
                 "Free name card maker: choose a good morning picture, add any name, and download a personal greeting card. Runs in your browser — nothing is uploaded.",
-                "/name-card/", body, ld, '<script src="/assets/js/namecard.js" defer></script>')
+                "/name-card/", body, ld, '<script src="/assets/js/calendar.js" defer></script><script src="/assets/js/namecard.js" defer></script>')
 
 
 def about_page():
@@ -545,9 +599,11 @@ def privacy_page():
 <section>
 <p>Browsing WishPics asks for nothing: no account, no name, no phone number. The Name Card Maker
 runs entirely in your browser — the name you type and the card you make never leave your device.
-Downloads are ordinary image files. Favourites, your recent-downloads list and your Name Card
-Maker choices are stored only in your own browser (localStorage) so the site remembers them for
-you — they are never sent to us, and clearing your browser data removes them. This site shows ads
+Downloads are ordinary image files. Favourites, your recent-downloads list, your Name Card
+Maker choices and your Birthday &amp; Occasion Calendar (the names and dates you save there) are
+stored only in your own browser (localStorage) so the site remembers them for
+you — they are never sent to us, and clearing your browser data removes them. The .ics calendar
+export is a file your browser generates on your device from those saved dates. This site shows ads
 served by Adsterra; ad partners may use cookies to show and measure ads.</p>
 </section>"""
     return page("Privacy — WishPics",

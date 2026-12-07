@@ -1,15 +1,15 @@
 # Chain owed — WishPics launch
 
-Repo-complete 7 Dec 2026; not live yet. All steps below need the owner's
-signed-in Chrome sitting (the launch sitting already in progress for the
-fleet) — batch with the other new sites.
+Repo-complete 7 Dec 2026; **LIVE 7 Dec 2026 at
+https://wishes-images.pages.dev**. Remaining steps below need the owner's
+signed-in Chrome sitting — batch with the other new sites.
 
-1. **GitHub repo** `imadu020/wishes-images` — create + push `main`
-   (the fleet PAT cannot create repos).
-2. **Cloudflare Pages** project `wishes-images` — legacy Git-import flow;
-   production branch `main`, framework None, build command empty, output `/`.
-   Confirms the live URL — `build.py` assumes https://wishpics.pages.dev;
-   if a suffixed URL is issued, update `BASE` in `build.py` and rebuild.
+1. **GitHub repo** `imadu020/wishes-images` — DONE (created + `main` pushed).
+2. **Cloudflare Pages** project `wishes-images` — DONE. **Live URL
+   confirmed: https://wishes-images.pages.dev** (the plain project name,
+   not the assumed wishpics domain). `BASE` in `build.py` updated from
+   https://wishpics.pages.dev and the site rebuilt (151 pages; sitemap/
+   canonical/OG all on the real domain).
 3. **IndexNow** — run `tools/submit_indexnow.py` once live
    (key `57b7661f6331eea6d0f602eaa39fae1c`, key file already at repo root).
 4. **Google Search Console** — add property + submit sitemap
@@ -21,7 +21,7 @@ fleet) — batch with the other new sites.
    `assets/js/ads.js` holds only commented PASTE_ placeholders and
    `smartlink: ""`; no key, host or Smartlink URL has been invented.
    Owed in the owner's signed-in sitting, in this order:
-   a. **Registration** — register wishpics.pages.dev on Adsterra, adult OFF.
+   a. **Registration** — register wishes-images.pages.dev on Adsterra, adult OFF.
       **No popunder, no social bar — ever.**
    b. **Units to create** — 728×90 (slot `page-top`), 300×250 (slot
       `page-bottom`), Native banner (slot `page-bottom`).
@@ -51,3 +51,8 @@ fleet) — batch with the other new sites.
     Smartlink in a new tab; the download itself proceeds untouched and
     immediately, and every later download in that session is plain. Until
     that pass, downloads stay 100% direct.
+    **Wave D addition (7 Dec 2026):** the Birthday & Occasion Calendar's
+    .ics export (`wishpics-occasions.ics`, generated in the browser from
+    the visitor's saved dates) is a second GENUINE download, also left
+    100% direct and unwired — wire it in the same keys pass, same
+    once-per-session pattern, download first and untouched.
