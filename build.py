@@ -100,6 +100,9 @@ def head(title, desc, path, ld_extra="", noindex=False, og_image=None):
 <link rel="icon" href="/favicon-16.png" sizes="16x16" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/css/style.css">
 <script type="application/ld+json">{ld}</script>
 {ld_extra}
@@ -107,7 +110,7 @@ def head(title, desc, path, ld_extra="", noindex=False, og_image=None):
 <body>
 <header class="site-head">
   <div class="head-in">
-    <a class="brand" href="/"><span class="logo-mark">☀</span>Wish<span>Pics</span></a>
+    <a class="brand" href="/"><span class="logo-mark"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="#fff" stroke="none"/><path d="M12 2.6v2.4M12 19v2.4M2.6 12h2.4M19 12h2.4M5.2 5.2l1.7 1.7M17.1 17.1l1.7 1.7M18.8 5.2l-1.7 1.7M6.9 17.1l-1.7 1.7"/></svg></span>Wish<span>Pics</span></a>
     <nav>{''.join(f'<a href="{h}">{t}</a>' for t, h in NAV)}</nav>
   </div>
 </header>
@@ -130,6 +133,7 @@ def sisters():
         f'<span>{d}</span></span><span class="sister-go">Open →</span></a>'
         for n, m, c, u, d in SISTERS)
     return f"""<section class="sisters">
+  <p class="eyebrow">More from the fleet</p>
   <h2>Related sites</h2>
   <div class="sister-grid">{cards}</div>
 </section>
@@ -214,6 +218,7 @@ def directory():
             for n, u, l in entries)
         groups += f'<div class="fleet-group"><h3>{e(gname)}</h3><ul>{links}</ul></div>'
     return ('<section class="fleet-dir" id="all-our-websites">\n'
+            '  <p class="eyebrow">The WebMint fleet</p>\n'
             '  <h2>All our websites</h2>\n'
             '  <p class="small">Every free tool and guide in the WebMint fleet — one family, no sign-ups.</p>\n'
             f'  <div class="fleet-grid">{groups}</div>\n'
@@ -325,7 +330,7 @@ def category_page(cat):
     rel = [c for c in CATEGORIES if c[0] != slug][:3]
     rel_cards = "".join(cat_card(c) for c in rel)
     body = f"""
-<section class="hero">
+<section class="hero hero-compact">
   <p class="kicker">Free images to download &amp; share</p>
   <h1>{esc(name)}</h1>
   <p class="lede">{esc(intro)}</p>
@@ -338,10 +343,12 @@ def category_page(cat):
   <div class="img-grid">{cards_bottom}</div>
 </section>
 <section>
+  <p class="eyebrow">Good to know</p>
   <h2>Questions</h2>
   {faq_html(cat_faqs(cat))}
 </section>
 <section>
+  <p class="eyebrow">Keep browsing</p>
   <h2>More collections</h2>
   <div class="cards">{rel_cards}</div>
 </section>
@@ -376,7 +383,7 @@ def image_page(im):
               "encodingFormat": "image/jpeg",
               "license": BASE + "/about/", "acquireLicensePage": BASE + "/about/"}
     body = f"""
-<section class="hero">
+<section class="hero hero-compact">
   <p class="kicker"><a href="/{cat_slug}/">{esc(cat[1])}</a></p>
   <h1>{esc(im[3])}</h1>
   <p class="lede">The words on this picture say: <strong>{esc(im[5])}</strong>. Download it at full size, or send it straight to WhatsApp.</p>
@@ -394,6 +401,7 @@ def image_page(im):
   <div class="ad-slot" data-slot="image-below"></div>
 </section>
 <section>
+  <p class="eyebrow">Same collection</p>
   <h2>More in {esc(cat[1])}</h2>
   <div class="img-grid">{rel_cards}</div>
   <p><a class="btn ghost" href="/{cat_slug}/">See the whole {esc(cat[1])} collection</a></p>
@@ -428,6 +436,9 @@ def home_page():
     # deterministic "today" pick at build time; share.js re-picks daily in the browser
     import datetime
     today_pick = gm[datetime.date.today().timetuple().tm_yday % len(gm)]
+    _ti = gm.index(today_pick)
+    side_a = gm[(_ti + 1) % len(gm)]
+    side_b = BY_CAT["suprabhat"][0]
     gm_cards = "".join(img_card(im) for im in gm[:8])
     cat_cards = "".join(cat_card(c) for c in CATEGORIES)
     fest = [c for c in CATEGORIES if c[0] in ("happy-diwali", "eid-mubarak", "merry-christmas", "happy-holi",
@@ -438,15 +449,40 @@ def home_page():
         f'<option value="{c[0]}"{" selected" if c[0] == "happy-birthday" else ""}>{esc(c[1])}</option>'
         for c in CATEGORIES)
     body = f"""
-<section class="hero">
-  <p class="kicker">Free greeting images for WhatsApp</p>
-  <h1>Good morning &amp; wishes images, <span>made to share</span></h1>
-  <p class="lede">{TOTAL_IMAGES} original pictures in {N_CATS} collections — good morning, सुप्रभात, good night, birthdays and every big festival. Download at full size or send straight to WhatsApp. No sign-up, no watermark.</p>
-  <p><a class="btn" href="/good-morning/">Browse Good Morning images</a>
-  <a class="btn ghost" href="/name-card/">Put your name on a card</a></p>
-  <p class="small">Free, plainly: every image is free for personal sharing. One honest limit — please do not resell the pictures or claim them as your own work.</p>
+<section class="hero hero-home bleed">
+  <div class="hero-grid">
+    <div class="hero-copy">
+      <p class="eyebrow eyebrow-on-deep">Free greeting images for WhatsApp</p>
+      <h1>Good morning &amp; wishes images, <span>made to share.</span></h1>
+      <p class="lede">{TOTAL_IMAGES} original pictures in {N_CATS} collections — good morning, सुप्रभात, good night, birthdays and every big festival. Download at full size or send straight to WhatsApp. No sign-up, no watermark.</p>
+      <p class="hero-cta"><a class="btn btn-white" href="/good-morning/">Browse Good Morning images</a>
+      <a class="btn btn-ghost-deep" href="/name-card/">Put your name on a card</a></p>
+      <p class="hero-note">Free, plainly: every image is free for personal sharing. One honest limit — please do not resell the pictures or claim them as your own work.</p>
+      <div class="proof-row">
+        <div class="stat"><span class="stat-num">{TOTAL_IMAGES}</span><span class="stat-label">Original images</span></div>
+        <div class="stat"><span class="stat-num">{N_CATS}</span><span class="stat-label">Collections</span></div>
+        <div class="stat"><span class="stat-num">2</span><span class="stat-label">Languages — English &amp; Hindi</span></div>
+        <div class="stat"><span class="stat-num">Full size</span><span class="stat-label">Downloads, no watermark</span></div>
+      </div>
+    </div>
+    <div class="hero-collage">
+      <figure class="hero-main">
+        <a href="{page_url(today_pick)}"><img src="{thumb_url(today_pick)}" alt="{esc(today_pick[4])}" width="540" height="1080"></a>
+        <figcaption>Today's pick — {esc(today_pick[3])}</figcaption>
+      </figure>
+      <div class="hero-side">
+        <a href="{page_url(side_a)}"><img src="{thumb_url(side_a)}" alt="{esc(side_a[4])}" loading="lazy" width="540" height="1080"></a>
+        <a href="{page_url(side_b)}"><img src="{thumb_url(side_b)}" alt="{esc(side_b[4])}" loading="lazy" width="540" height="1080"></a>
+      </div>
+      <div class="hero-actions">
+        <a class="btn btn-white" href="{img_url(today_pick)}" download data-dl {track_attrs(today_pick)}>Download today's image</a>
+        <a class="btn wa" href="{wa_link(today_pick)}" target="_blank" rel="noopener">Share on WhatsApp</a>
+      </div>
+    </div>
+  </div>
 </section>
 <section class="today">
+  <p class="eyebrow">Fresh every morning</p>
   <h2>Today's Good Morning image</h2>
   <div class="today-wrap" data-today data-slugs='{gm_slugs}'>
     {img_card(today_pick)}
@@ -454,11 +490,13 @@ def home_page():
   <p class="small">A fresh pick every day — come back tomorrow for a new one.</p>
 </section>
 <section class="maker-promo">
+  <p class="eyebrow">Name Card Maker</p>
   <h2>Make it personal — a name card in under 30 seconds</h2>
   <p>Pick a morning picture, type any name — English or हिंदी — and download a personal good morning card, ready for WhatsApp. It runs entirely in your browser, and your last picture, greeting and name are remembered on this device only, so tomorrow's card takes seconds.</p>
   <p><a class="btn" href="/name-card/">Open the free Name Card Maker</a></p>
 </section>
 <section class="occ-calendar">
+  <p class="eyebrow">Never miss a date</p>
   <h2>Birthday &amp; occasion calendar</h2>
   <p>Never miss a birthday again: save the names and dates that matter to you and WishPics keeps them here, shows what is coming up next with a fitting picture, and exports them to your own calendar app. <strong>Saved on this device only</strong> — the names and dates live in your browser (localStorage), are never uploaded, and clearing your browser data removes them.</p>
   <form id="occ-form" class="occ-form">
@@ -475,35 +513,42 @@ def home_page():
   <span class="small">One file with every saved date as a yearly reminder — open it in Google Calendar, Apple Calendar or Outlook and your own calendar will remind you every year.</span></p>
 </section>
 <section data-coming-wrap hidden>
+  <p class="eyebrow">Your calendar</p>
   <h2>Coming up</h2>
   <p class="small">Your next saved occasions, soonest first — each with a fitting picture from its collection, ready to send or turn into a name card.</p>
   <div class="img-grid saved-grid" data-coming-strip></div>
 </section>
 <section data-fav-wrap hidden>
+  <p class="eyebrow">Saved by you</p>
   <h2>My favourites</h2>
   <p class="small">Your saved images — stored on this device only. Nothing is uploaded and no account is needed; tap Save on any image to add it here.</p>
   <div class="img-grid saved-grid" data-fav-strip></div>
 </section>
 <section data-recent-wrap hidden>
+  <p class="eyebrow">Your history</p>
   <h2>Recently downloaded</h2>
   <p class="small">Your download history on this device only. <button type="button" class="link-btn" data-clear-recent>Clear history</button></p>
   <div class="img-grid saved-grid" data-recent-strip></div>
 </section>
 <section>
+  <p class="eyebrow">The favourite</p>
   <h2>Good Morning images</h2>
   <div class="img-grid">{gm_cards}</div>
   <p><a class="btn ghost" href="/good-morning/">See all {len(gm)} good morning images</a></p>
 </section>
-<section>
+<section class="band-tint bleed">
+  <p class="eyebrow">Every festival</p>
   <h2>Festival wishes</h2>
   <div class="cards">{fest_cards}</div>
 </section>
 <div class="ad-slot" data-slot="home-mid"></div>
 <section>
+  <p class="eyebrow">Browse all</p>
   <h2>All collections</h2>
   <div class="cards">{cat_cards}</div>
 </section>
-<section>
+<section class="band-tint bleed">
+  <p class="eyebrow">How it works</p>
   <h2>How sharing works</h2>
   <div class="steps">
     <div class="step"><strong>1. Pick a picture</strong>Choose a collection — morning, night, birthday or a festival — and open the image you like.</div>
@@ -513,8 +558,16 @@ def home_page():
   </div>
 </section>
 <section>
+  <p class="eyebrow">Good to know</p>
   <h2>Questions</h2>
   {faq_html(HOME_FAQS)}
+</section>
+<section class="closing-band bleed">
+  <p class="eyebrow">WishPics</p>
+  <h2>Send someone a good morning.</h2>
+  <p>{TOTAL_IMAGES} original images in {N_CATS} collections — free to download at full size and share on WhatsApp, in English and Hindi.</p>
+  <p><a class="btn btn-white" href="/good-morning/">Browse Good Morning images</a></p>
+  <p class="closing-note">Free for personal sharing — please do not resell the pictures or claim them as your own work.</p>
 </section>
 {occasions_script()}
 """
@@ -529,7 +582,7 @@ def name_card_page():
         f'<button type="button" class="tpl" data-tpl="{img_url(im)}"><img src="{thumb_url(im)}" alt="{esc(im[4])}" loading="lazy" width="120" height="240"></button>'
         for im in templates)
     body = f"""
-<section class="hero">
+<section class="hero hero-compact">
   <p class="kicker">Free tool</p>
   <h1>Put your name on a <span>good morning card</span></h1>
   <p class="lede">Choose a picture, type a name, download a personal good morning card — free. Everything happens in your browser: your name is never uploaded anywhere.</p>
@@ -567,7 +620,7 @@ def name_card_page():
 
 def about_page():
     body = f"""
-<section class="hero"><h1>About <span>WishPics</span></h1></section>
+<section class="hero hero-compact"><h1>About <span>WishPics</span></h1></section>
 <section>
 <p>WishPics is a free library of greeting images made for the way India actually says good morning:
 on WhatsApp, every day, to family and friends. It holds {TOTAL_IMAGES} original pictures in
@@ -595,7 +648,7 @@ anyone else. See the <a href="/privacy/">privacy page</a> for the short full sto
 
 def privacy_page():
     body = """
-<section class="hero"><h1>Privacy</h1></section>
+<section class="hero hero-compact"><h1>Privacy</h1></section>
 <section>
 <p>Browsing WishPics asks for nothing: no account, no name, no phone number. The Name Card Maker
 runs entirely in your browser — the name you type and the card you make never leave your device.
@@ -613,7 +666,7 @@ served by Adsterra; ad partners may use cookies to show and measure ads.</p>
 
 def not_found():
     return head("Page not found — WishPics", "That page is not here.", "/404.html", noindex=True) + """
-<section class="hero"><h1>404 — <span>that picture is not in the album</span></h1>
+<section class="hero hero-compact"><h1>404 — <span>that picture is not in the album</span></h1>
 <p class="lede">The page does not exist, but the pictures do:</p>
 <p><a class="btn" href="/">See all collections</a></p></section>""" + foot()
 
