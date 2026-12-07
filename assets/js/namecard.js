@@ -12,6 +12,22 @@
   var current = new Image();
   var loaded = false;
 
+  /* State persistence — device only (localStorage): the last picture,
+     greeting and name are restored on the next visit. Nothing is uploaded. */
+  var STATE_KEY = "wpNameCardV1";
+  function saveState() {
+    try {
+      var sel = document.querySelector("[data-tpl].sel");
+      localStorage.setItem(STATE_KEY, JSON.stringify({
+        name: nameInput.value, greeting: greetSel.value,
+        tpl: sel ? sel.getAttribute("data-tpl") : ""
+      }));
+    } catch (e) { /* private mode: no persistence, tool still works */ }
+  }
+  function readState() {
+    try { return JSON.parse(localStorage.getItem(STATE_KEY) || "null"); } catch (e) { return null; }
+  }
+
   function pick(btn) {
     tpls.forEach(function (b) { b.classList.remove("sel"); });
     btn.classList.add("sel");
@@ -19,6 +35,7 @@
     current = new Image();
     current.onload = function () { loaded = true; draw(); };
     current.src = btn.getAttribute("data-tpl");
+    saveState();
   }
 
   function draw() {
@@ -55,9 +72,22 @@
   }
 
   tpls.forEach(function (b) { b.addEventListener("click", function () { pick(b); }); });
-  nameInput.addEventListener("input", draw);
-  greetSel.addEventListener("change", draw);
-  if (tpls.length) pick(tpls[0]);
+  nameInput.addEventListener("input", function () { draw(); saveState(); });
+  greetSel.addEventListener("change", function () { draw(); saveState(); });
+  var saved = readState();
+  if (saved) {
+    if (saved.name) nameInput.value = saved.name;
+    if (saved.greeting) {
+      Array.prototype.forEach.call(greetSel.options, function (o) {
+        if (o.text === saved.greeting || o.value === saved.greeting) greetSel.value = o.value || o.text;
+      });
+    }
+  }
+  var startTpl = tpls[0];
+  if (saved && saved.tpl) {
+    tpls.forEach(function (b) { if (b.getAttribute("data-tpl") === saved.tpl) startTpl = b; });
+  }
+  if (tpls.length) pick(startTpl);
 
   document.getElementById("nc-download").addEventListener("click", function () {
     var a = document.createElement("a");

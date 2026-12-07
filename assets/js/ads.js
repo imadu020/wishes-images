@@ -3,11 +3,20 @@
    (placeholders) until the site's own invoke keys exist, then they are
    pasted into ADS_CONFIG below exactly like sibling sites.
    page-top = 728x90 banner · page-bottom = 300x250 banner + Native banner.
+   Wave 4 in-content slot STRUCTURES (labelled, in-flow, never covering an
+   image and never styled like a greeting card; they stay empty and remove
+   themselves until real keys land — see CHAIN_OWED.md):
+   home-mid = homepage, between the Festival wishes and All collections rows ·
+   collection-mid = collection pages, mid-grid · image-below = image pages,
+   below the image and its share row.
    No popunder, no social bar — ever. Empty slots remove themselves. */
 window.ADS_CONFIG = {
   slots: {
     /* "page-top": "<script>atOptions={'key':'PASTE_728x90_KEY','format':'iframe','height':90,'width':728,'params':{}};</script><script data-cfasync=\"false\" src=\"https://HOST/22/PASTE_728x90_KEY/invoke.js\"></script>", */
-    /* "page-bottom": "<script>atOptions={'key':'PASTE_300x250_KEY','format':'iframe','height':250,'width':300,'params':{}};</script><script data-cfasync=\"false\" src=\"https://HOST/22/PASTE_300x250_KEY/invoke.js\"></script><script async fetchpriority=\"high\" data-cfasync=\"false\" src=\"https://HOST/21/PASTE_NATIVE_KEY/invoke.js\"></script><div id=\"container-PASTE_NATIVE_KEY\"></div>" */
+    /* "page-bottom": "<script>atOptions={'key':'PASTE_300x250_KEY','format':'iframe','height':250,'width':300,'params':{}};</script><script data-cfasync=\"false\" src=\"https://HOST/22/PASTE_300x250_KEY/invoke.js\"></script><script async fetchpriority=\"high\" data-cfasync=\"false\" src=\"https://HOST/21/PASTE_NATIVE_KEY/invoke.js\"></script><div id=\"container-PASTE_NATIVE_KEY\"></div>", */
+    /* "home-mid": "<script>atOptions={'key':'PASTE_300x250_KEY','format':'iframe','height':250,'width':300,'params':{}};</script><script data-cfasync=\"false\" src=\"https://HOST/22/PASTE_300x250_KEY/invoke.js\"></script>", */
+    /* "collection-mid": "<script>atOptions={'key':'PASTE_300x250_KEY','format':'iframe','height':250,'width':300,'params':{}};</script><script data-cfasync=\"false\" src=\"https://HOST/22/PASTE_300x250_KEY/invoke.js\"></script>", */
+    /* "image-below": "<script>atOptions={'key':'PASTE_300x250_KEY','format':'iframe','height':250,'width':300,'params':{}};</script><script data-cfasync=\"false\" src=\"https://HOST/22/PASTE_300x250_KEY/invoke.js\"></script>" */
   },
   /* Labelled footer Smartlink goes here when the site's key exists:
      smartlink: "https://HOST/4/PASTE_SMARTLINK_KEY" (rendered in the footer as "Sponsored") */

@@ -78,6 +78,13 @@ ul.notes li{margin:.45em 0}
 .tool-preview canvas{width:min(340px,100%);height:auto;border:1px solid var(--line);border-radius:14px}
 @media (max-width:760px){.tool{grid-template-columns:1fr}}
 
+/* ---- favourites, recent downloads, maker promo (Wave 4) ---- */
+.fav-btn.saved{background:var(--accent);border-color:var(--accent);color:#fff}
+.saved-grid{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}
+.link-btn{background:none;border:none;color:var(--accent-dark);font:inherit;font-weight:700;cursor:pointer;text-decoration:underline;padding:0}
+.maker-promo{border:2px solid var(--accent);border-radius:16px;padding:6px 22px 18px;margin:26px 0;background:var(--soft)}
+.maker-promo h2{color:var(--accent-dark)}
+
 /* ---- ads, sisters, directory, footer (fleet pattern) ---- */
 .ad-slot{margin:18px auto;text-align:center}
 .ad-slot:empty{display:none}

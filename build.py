@@ -208,6 +208,7 @@ def foot(extra_scripts=""):
 </footer>
 <script src="/assets/js/ads.js" defer></script>
 <script src="/assets/js/share.js" defer></script>
+<script src="/assets/js/favourites.js" defer></script>
 {extra_scripts}
 </body>
 </html>
@@ -242,14 +243,20 @@ def faq_html(faqs):
 
 
 # ------------------------------------------------------------ cards
+def track_attrs(im):
+    return (f'data-slug="{im[0]}" data-cat="{im[1]}" data-title="{esc(im[3])}" '
+            f'data-thumb="{thumb_url(im)}" data-page="{page_url(im)}"')
+
+
 def img_card(im, heading_level="h3"):
     return f"""<figure class="img-card">
   <a class="img-link" href="{page_url(im)}"><img src="{thumb_url(im)}" alt="{esc(im[4])}" loading="lazy" width="540" height="1080"></a>
   <figcaption>{esc(im[3])}</figcaption>
   <div class="card-actions">
-    <a class="btn small" href="{img_url(im)}" download>Download</a>
+    <a class="btn small" href="{img_url(im)}" download data-dl {track_attrs(im)}>Download</a>
     <a class="btn small wa" href="{wa_link(im)}" target="_blank" rel="noopener">WhatsApp</a>
     <a class="btn small ghost" href="{page_url(im)}">View</a>
+    <button type="button" class="btn small ghost fav-btn" data-fav {track_attrs(im)}>Save</button>
   </div>
 </figure>"""
 
@@ -281,7 +288,10 @@ def cat_faqs(cat):
 def category_page(cat):
     slug, name, _, intro = cat
     imgs = BY_CAT[slug]
-    cards = "".join(img_card(im) for im in imgs)
+    half = (len(imgs) + 1) // 2
+    cards_top = "".join(img_card(im) for im in imgs[:half])
+    cards_bottom = "".join(img_card(im) for im in imgs[half:])
+    cards = cards_top  # kept for any other use
     items_ld = {"@context": "https://schema.org", "@type": "ItemList",
                 "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": im[3],
                                      "url": BASE + page_url(im)} for i, im in enumerate(imgs)]}
@@ -296,7 +306,9 @@ def category_page(cat):
   <span class="chip chip-big chip-clean">Free · No sign-up · Full size</span></p>
 </section>
 <section>
-  <div class="img-grid">{cards}</div>
+  <div class="img-grid">{cards_top}</div>
+  <div class="ad-slot" data-slot="collection-mid"></div>
+  <div class="img-grid">{cards_bottom}</div>
 </section>
 <section>
   <h2>Questions</h2>
@@ -345,12 +357,14 @@ def image_page(im):
 <section class="single-img">
   <img class="full-img" src="{img_url(im)}" alt="{esc(im[4])}" width="1120" height="2240">
   <div class="share-row">
-    <a class="btn" href="{img_url(im)}" download>Download full size</a>
+    <a class="btn" href="{img_url(im)}" download data-dl {track_attrs(im)}>Download full size</a>
     <a class="btn wa" href="{wa_link(im)}" target="_blank" rel="noopener">Share on WhatsApp</a>
     <button type="button" class="btn ghost" data-copy="{BASE}{path}">Copy link</button>
+    <button type="button" class="btn ghost fav-btn" data-fav {track_attrs(im)}>Save</button>
   </div>
   <p class="small copy-note" data-copy-note></p>
   <p class="img-nav">{nav_links}</p>
+  <div class="ad-slot" data-slot="image-below"></div>
 </section>
 <section>
   <h2>More in {esc(cat[1])}</h2>
@@ -400,6 +414,7 @@ def home_page():
   <p class="lede">{TOTAL_IMAGES} original pictures in {N_CATS} collections — good morning, सुप्रभात, good night, birthdays and every big festival. Download at full size or send straight to WhatsApp. No sign-up, no watermark.</p>
   <p><a class="btn" href="/good-morning/">Browse Good Morning images</a>
   <a class="btn ghost" href="/name-card/">Put your name on a card</a></p>
+  <p class="small">Free, plainly: every image is free for personal sharing. One honest limit — please do not resell the pictures or claim them as your own work.</p>
 </section>
 <section class="today">
   <h2>Today's Good Morning image</h2>
@@ -407,6 +422,21 @@ def home_page():
     {img_card(today_pick)}
   </div>
   <p class="small">A fresh pick every day — come back tomorrow for a new one.</p>
+</section>
+<section class="maker-promo">
+  <h2>Make it personal — a name card in under 30 seconds</h2>
+  <p>Pick a morning picture, type any name — English or हिंदी — and download a personal good morning card, ready for WhatsApp. It runs entirely in your browser, and your last picture, greeting and name are remembered on this device only, so tomorrow's card takes seconds.</p>
+  <p><a class="btn" href="/name-card/">Open the free Name Card Maker</a></p>
+</section>
+<section data-fav-wrap hidden>
+  <h2>My favourites</h2>
+  <p class="small">Your saved images — stored on this device only. Nothing is uploaded and no account is needed; tap Save on any image to add it here.</p>
+  <div class="img-grid saved-grid" data-fav-strip></div>
+</section>
+<section data-recent-wrap hidden>
+  <h2>Recently downloaded</h2>
+  <p class="small">Your download history on this device only. <button type="button" class="link-btn" data-clear-recent>Clear history</button></p>
+  <div class="img-grid saved-grid" data-recent-strip></div>
 </section>
 <section>
   <h2>Good Morning images</h2>
@@ -417,6 +447,7 @@ def home_page():
   <h2>Festival wishes</h2>
   <div class="cards">{fest_cards}</div>
 </section>
+<div class="ad-slot" data-slot="home-mid"></div>
 <section>
   <h2>All collections</h2>
   <div class="cards">{cat_cards}</div>
@@ -467,7 +498,7 @@ def name_card_page():
     <label for="nc-name">3. Type the name</label>
     <input id="nc-name" type="text" maxlength="30" placeholder="e.g. Priya, Mummy, Sir…">
     <button type="button" class="btn" id="nc-download">Download my card</button>
-    <p class="small">The card is made on your device at full size (1120 × 2240) — ready to send on WhatsApp.</p>
+    <p class="small">The card is made on your device at full size (1120 × 2240) — ready to send on WhatsApp. Your picture choice, greeting and name are remembered on this device only, so your next card is even quicker — nothing is uploaded.</p>
   </div>
   <div class="tool-preview">
     <canvas id="nc-canvas" width="1120" height="2240"></canvas>
@@ -514,8 +545,10 @@ def privacy_page():
 <section>
 <p>Browsing WishPics asks for nothing: no account, no name, no phone number. The Name Card Maker
 runs entirely in your browser — the name you type and the card you make never leave your device.
-Downloads are ordinary image files. This site shows ads served by Adsterra; ad partners may use
-cookies to show and measure ads.</p>
+Downloads are ordinary image files. Favourites, your recent-downloads list and your Name Card
+Maker choices are stored only in your own browser (localStorage) so the site remembers them for
+you — they are never sent to us, and clearing your browser data removes them. This site shows ads
+served by Adsterra; ad partners may use cookies to show and measure ads.</p>
 </section>"""
     return page("Privacy — WishPics",
                 "WishPics needs no account and collects no personal details. The name card maker runs in your browser only.",

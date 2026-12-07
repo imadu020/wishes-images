@@ -33,15 +33,49 @@ if "Today's Good Morning image" not in home:
     fails.append("home: today's pick section missing")
 if "wa.me/?text=" not in home:
     fails.append("home: no WhatsApp share links")
+# Wave 4: favourites / recent strips, maker promo, in-content ad slot
+for needle in ("data-fav-strip", "data-recent-strip", "data-fav-wrap", "data-recent-wrap",
+               'data-slot="home-mid"', "maker-promo", "My favourites", "Recently downloaded",
+               "favourites.js", "device only"):
+    if needle not in home:
+        fails.append(f"home: Wave 4 needle '{needle}' missing")
 for c in CATEGORIES:
     html = read(f"{c[0]}/index.html")
+    if 'data-slot="collection-mid"' not in html:
+        fails.append(f"{c[0]}: collection-mid ad slot missing")
+    if "data-fav" not in html:
+        fails.append(f"{c[0]}: favourite buttons missing")
     for im in BY_CAT[c[0]]:
         if f"/{c[0]}/{im[0]}/" not in html:
             fails.append(f"{c[0]}: card link missing for {im[0]}")
         page = read(f"{c[0]}/{im[0]}/index.html")
-        for needle in ("download", "wa.me/?text=", "data-copy", "ImageObject"):
+        for needle in ("download", "wa.me/?text=", "data-copy", "ImageObject",
+                       "data-fav", "data-dl", 'data-slot="image-below"', "favourites.js"):
             if needle not in page:
                 fails.append(f"{c[0]}/{im[0]}: '{needle}' missing on image page")
+# Wave 4 JS: device-only persistence, no invented ad keys / Smartlink
+fav_js = read("assets/js/favourites.js")
+for needle in ("wpFavsV1", "wpRecentV1", "localStorage"):
+    if needle not in fav_js:
+        fails.append(f"favourites.js: '{needle}' missing")
+nc_js = read("assets/js/namecard.js")
+if "wpNameCardV1" not in nc_js or "localStorage" not in nc_js:
+    fails.append("namecard.js: state persistence missing")
+ads_js = read("assets/js/ads.js")
+if 'smartlink: ""' not in ads_js:
+    fails.append("ads.js: Smartlink must stay empty until a real key exists")
+for bad in ("popunder", "social-bar.com", "socialbar"):
+    if bad in ads_js.lower().replace("no popunder", "").replace("no social bar", ""):
+        fails.append(f"ads.js: forbidden format reference '{bad}'")
+# Devanagari integrity (spelling): the three checked Hindi greetings must
+# survive byte-for-byte in the catalogue and on the built Hindi pages.
+for word in ("सुप्रभात", "शुभ रात्रि", "जन्मदिन मुबारक"):
+    if word not in open(os.path.join(ROOT, "data_images.py"), encoding="utf-8").read():
+        fails.append(f"catalogue: Devanagari '{word}' altered")
+for rel, word in (("suprabhat/index.html", "सुप्रभात"), ("shubh-ratri/index.html", "शुभ रात्रि"),
+                  ("janmdin-mubarak/index.html", "जन्मदिन मुबारक")):
+    if word not in read(rel):
+        fails.append(f"{rel}: Devanagari '{word}' missing/corrupted")
 sm = read("sitemap.xml")
 n_urls = sm.count("<loc>")
 expected = 1 + len(CATEGORIES) + TOTAL_IMAGES + 3  # home + cats + images + name-card/about/privacy
