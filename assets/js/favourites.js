@@ -2,7 +2,7 @@
    Device-only: both lists live in this browser's localStorage. Nothing is
    uploaded, there is no account, and clearing browser data clears them. */
 (function () {
-  var FAV_KEY = "wpFavsV1", RECENT_KEY = "wpRecentV1", BASE = "https://wishpics.pages.dev";
+  var FAV_KEY = "wpFavsV1", RECENT_KEY = "wpRecentV1", BASE = "https://wishes-images.pages.dev";
 
   function read(key) {
     try { var v = JSON.parse(localStorage.getItem(key) || "[]"); return Array.isArray(v) ? v : []; }

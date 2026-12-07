@@ -93,7 +93,7 @@
       var start = nextDateFor(e.month, e.day, base);
       if (!start) return;
       lines.push("BEGIN:VEVENT");
-      lines.push("UID:wp-occ-" + i + "-" + e.month + "-" + e.day + "-" + e.occasion + "@wishpics.pages.dev");
+      lines.push("UID:wp-occ-" + i + "-" + e.month + "-" + e.day + "-" + e.occasion + "@wishes-images.pages.dev");
       lines.push("DTSTAMP:" + stamp);
       lines.push("DTSTART;VALUE=DATE:" + ymd(start));
       lines.push("RRULE:FREQ=YEARLY");
