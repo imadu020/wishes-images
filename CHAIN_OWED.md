@@ -8,7 +8,7 @@ signed-in Chrome sitting — batch with the other new sites.
 2. **Cloudflare Pages** project `wishes-images` — DONE. **Live URL
    confirmed: https://wishes-images.pages.dev** (the plain project name,
    not the assumed wishpics domain). `BASE` in `build.py` updated from
-   https://wishpics.pages.dev and the site rebuilt (151 pages; sitemap/
+   https://wishes-images.pages.dev and the site rebuilt (151 pages; sitemap/
    canonical/OG all on the real domain).
 3. **IndexNow** — run `tools/submit_indexnow.py` once live
    (key `57b7661f6331eea6d0f602eaa39fae1c`, key file already at repo root).
