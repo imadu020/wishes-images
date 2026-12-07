@@ -171,3 +171,21 @@ ul.notes li{margin:.45em 0}
 .occ-list{list-style:none;margin:10px 0;padding:0}
 .occ-list li{margin:.4em 0}
 .next-occasion{max-width:1180px;margin:18px auto 0;padding:12px 16px;background:var(--tint-1);border:2px solid var(--brand);border-radius:var(--r-s);font-weight:700}
+
+/* ---------- Pass 2 refinement (8 Dec): focus/selection finish (none existed),
+   type balance, section rhythm, header-rule retirement, reduced motion ---------- */
+::selection{background:var(--tint-2);color:var(--brand-ink)}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+button,input,select,textarea{font:inherit}
+html,body{overflow-x:clip}
+h1,h2{text-wrap:balance}
+section{padding:clamp(40px,6vw,64px) 0}
+.site-head{border-bottom:1px solid var(--line)}
+.sister-card{transition:transform .18s,box-shadow .18s}
+.sister-card:hover{transform:translateY(-2px);box-shadow:var(--sh-2)}
+.img-card{transition:box-shadow .18s}
+.img-card:hover{box-shadow:var(--sh-2)}
+@media (prefers-reduced-motion:reduce){
+  .btn,.card,.sister-card,.img-card{transition:none}
+  .btn:hover,.card:hover,.sister-card:hover{transform:none}
+}
