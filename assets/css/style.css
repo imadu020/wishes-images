@@ -34,7 +34,7 @@ section{padding:clamp(28px,4vw,44px) 0}
 .head-in{display:flex;align-items:center;gap:22px;padding:12px 24px;flex-wrap:wrap;max-width:1180px;margin:0 auto}
 .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.25rem;color:var(--ink);text-decoration:none}
 .brand span{color:var(--brand-ink)}
-.logo-mark{background:var(--brand);border-radius:var(--r-s);width:38px;height:38px;display:inline-flex;align-items:center;justify-content:center;color:#fff;flex:0 0 auto;box-shadow:var(--sh-1)}
+.logo-img{width:38px;height:38px;flex:0 0 auto;border-radius:var(--r-s);box-shadow:var(--sh-1);display:block}
 .site-head nav{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto}
 .site-head nav a{color:var(--ink);text-decoration:none;padding:7px 12px;border-radius:var(--r-s);font-size:.98rem;font-weight:500}
 .site-head nav a:hover{background:var(--tint-1)}
