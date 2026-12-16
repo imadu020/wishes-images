@@ -194,3 +194,16 @@ section{padding:clamp(40px,6vw,64px) 0}
 @media (max-width:760px){.ad-slot.leader-slot{display:none}}
 .ad-slot{max-width:100%;overflow-x:auto;overflow-y:hidden}
 .ad-slot iframe,.ad-slot img{max-width:100%}
+
+/* Design rebuild 16 Dec batch6 — sunrise card: hero copy and collage pulled
+   inside the page gutter (they touched/clipped the viewport edges on PC),
+   dawn glow behind the headline. Marigold stays hard. */
+.hero-home{background-image:radial-gradient(760px 380px at 18% 0%,rgba(255,193,7,.35),transparent 62%),linear-gradient(160deg,#9A5700,var(--brand-deep) 58%,#5C2E00)}
+.hero-home .hero-grid{max-width:1180px;margin-inline:auto;padding-inline:clamp(18px,4vw,40px)}
+.eyebrow,.kicker{letter-spacing:.03em;text-transform:none;font-weight:700}
+.hero-main,.hero-side img{border:4px solid #fff}
+.card{transition:transform .18s ease,box-shadow .18s ease}
+.card:hover{transform:translateY(-3px);box-shadow:0 16px 30px -18px rgba(122,62,0,.5)}
+:focus-visible{outline:3px solid #FFC107;outline-offset:2px}
+::selection{background:#FFC107;color:#2B1A08}
+@media (prefers-reduced-motion:reduce){.card{transition:none}.card:hover{transform:none}}
