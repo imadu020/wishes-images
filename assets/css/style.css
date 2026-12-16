@@ -189,3 +189,8 @@ section{padding:clamp(40px,6vw,64px) 0}
   .btn,.card,.sister-card,.img-card{transition:none}
   .btn:hover,.card:hover,.sister-card:hover{transform:none}
 }
+
+/* 16 Dec 2026 ads audit: leader hidden+unloaded on phones; wide creatives contained */
+@media (max-width:760px){.ad-slot.leader-slot{display:none}}
+.ad-slot{max-width:100%;overflow-x:auto;overflow-y:hidden}
+.ad-slot iframe,.ad-slot img{max-width:100%}
