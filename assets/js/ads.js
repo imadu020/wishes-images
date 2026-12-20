@@ -7,6 +7,7 @@
    Never paste another site's key here. */
 window.ADS_CONFIG = {
   slots: {
+    "native": "<script async data-cfasync=\"false\" src=\"https://bauval.org/21/17be5e8bb2b0fa834bfd75588a2af8d9\"></script><div id=\"container-17be5e8bb2b0fa834bfd75588a2af8d9\"></div>",
     /* PASTE_NATIVE_KEY: when this site's own Adsterra Native Banner
        unit exists, uncomment and replace PASTE_NATIVE_KEY (both
        places) and HOST with the values from its invoke code:
