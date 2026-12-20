@@ -187,10 +187,7 @@
           return;
         }
         if (e.target.closest && e.target.closest("[data-ics-export]")) {
-          /* Genuine download: the .ics is generated here and downloads
-             directly. No Smartlink URL exists for this site yet (see
-             CHAIN_OWED item 11) — when keys land, wire the once-per-session
-             pattern in that same pass; until then this stays 100% direct. */
+          /* Genuine download: the .ics is generated here and downloads directly. */
           var blob = new Blob([buildICS(read(), OCC, new Date())], { type: "text/calendar" });
           var a = document.createElement("a");
           a.href = URL.createObjectURL(blob);

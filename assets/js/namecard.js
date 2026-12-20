@@ -38,6 +38,15 @@
     saveState();
   }
 
+  function fitFont(text, size) {
+    ctx.font = "700 " + size + "px Georgia, 'Times New Roman', serif";
+    var w = ctx.measureText(text).width, max = W - 120;
+    if (w > max) {
+      size = Math.max(40, Math.floor(size * max / w));
+      ctx.font = "700 " + size + "px Georgia, 'Times New Roman', serif";
+    }
+  }
+
   function draw() {
     ctx.fillStyle = "#FF8F00";
     ctx.fillRect(0, 0, W, H);
@@ -58,12 +67,12 @@
     ctx.shadowBlur = 18;
     ctx.shadowOffsetY = 4;
     ctx.fillStyle = "#ffffff";
-    ctx.font = "700 118px Georgia, 'Times New Roman', serif";
+    fitFont(greetSel.value, 118);
     ctx.fillText(greetSel.value, W / 2, H - 330);
     // the name, in the brand colour
-    var name = (nameInput.value || "Your Name").trim();
+    var name = (nameInput.value || "Your Name").trim() || "Your Name";
     ctx.fillStyle = "#FFCC80";
-    ctx.font = "700 96px Georgia, 'Times New Roman', serif";
+    fitFont(name, 96);
     ctx.fillText(name, W / 2, H - 180);
     ctx.shadowColor = "transparent";
     ctx.font = "400 40px Arial, sans-serif";

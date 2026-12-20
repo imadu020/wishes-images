@@ -78,12 +78,13 @@ def wa_link(im):
     return "https://wa.me/?text=" + urllib.parse.quote(text)
 
 
-def head(title, desc, path, ld_extra="", noindex=False, og_image=None):
+def head(title, desc, path, ld_extra="", noindex=False, og_image=None, og_alt=None):
     url = BASE + path
     ld = ('{"@context":"https://schema.org","@type":"WebSite","name":"WishPics","url":"' + BASE + '/"}')
     robots = '<meta name="robots" content="noindex, follow">' if noindex else ''
     canon = '' if noindex else f'<link rel="canonical" href="{url}">'
-    og = og_image or (BASE + "/assets/og.png")
+    og = og_image or (BASE + "/og-image.png")
+    og_alt = og_alt or "WishPics greeting image — free to download and share on WhatsApp"
     # GA property is created in the launch chain; the gtag block is added then (fleet pattern).
     return f"""<!DOCTYPE html>
 <html lang="en">
@@ -101,9 +102,12 @@ def head(title, desc, path, ld_extra="", noindex=False, og_image=None):
 <meta property="og:description" content="{desc}">
 <meta property="og:url" content="{url}">
 <meta property="og:image" content="{og}">
+<meta property="og:image:alt" content="{esc(og_alt)}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{title}">
 <meta name="twitter:description" content="{desc}">
+<meta name="twitter:image" content="{og}">
+<meta name="theme-color" content="#FF8F00">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon-48.png" sizes="48x48" type="image/png">
@@ -119,13 +123,14 @@ def head(title, desc, path, ld_extra="", noindex=False, og_image=None):
 {ld_extra}
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to content</a>
 <header class="site-head">
   <div class="head-in">
     <a class="brand" href="/"><img class="logo-img" src="/logo.svg" alt="" width="38" height="38">Wish<span>Pics</span></a>
     <nav>{''.join(f'<a href="{h}">{t}</a>' for t, h in NAV)}</nav>
   </div>
 </header>
-<main>
+<main id="main">
 """
 
 
@@ -235,11 +240,12 @@ def directory():
             '</section>\n')
 
 
-def foot(extra_scripts=""):
-    # Smartlink: when this site's Adsterra Smartlink key exists, add the labelled
-    # "Sponsored" footer link here (fleet pattern — see assets/js/ads.js config).
-    return f"""<div class="ad-slot" data-slot="page-bottom"></div>
-</main>
+def foot(extra_scripts="", ads=True):
+    # 20 Dec 2026 ads order: exactly ONE Native slot per content page,
+    # placed in the body near the images/result (see NATIVE_SLOT).
+    # Privacy/about/404 are ad-free: no slot and no ads.js (ads=False).
+    ads_script = '<script src="/assets/js/ads.js" defer></script>\n' if ads else ""
+    return f"""</main>
 {sisters()}
 <footer class="site-foot">
   <div class="site-foot-in">
@@ -248,8 +254,7 @@ def foot(extra_scripts=""):
   <p class="small"><a href="/about/">About WishPics</a> · <a href="/privacy/">Privacy</a> · <a href="/#all-our-websites">All our websites</a></p>
   </div>
 </footer>
-<script src="/assets/js/ads.js" defer></script>
-<script src="/assets/js/share.js" defer></script>
+{ads_script}<script src="/assets/js/share.js" defer></script>
 <script src="/assets/js/favourites.js" defer></script>
 {extra_scripts}
 </body>
@@ -268,35 +273,19 @@ def breadcrumb_ld(items):
     return '<script type="application/ld+json">' + json.dumps(data) + '</script>'
 
 
-# 16 Dec 2026 ads audit: the 728x90 leader sits BELOW the hero, never
-# above it (fleet pattern). head() no longer emits it; page() inserts
-# it after the hero section, or at the top of the body on hero-less
-# pages. The loader viewport-gates it on phones.
-LEADER_SLOT = '<div class="ad-slot leader-slot" data-slot="page-top"></div>\n'
+# 20 Dec 2026 ads order (Imad): exactly ONE Native slot per content
+# page, near the images/result, labelled by the loader when it fills,
+# removing itself while this site has no Adsterra Native key yet.
+# No banner slots, no other ad formats.
+NATIVE_SLOT = ('<div class="ad-slot" data-slot="native" role="complementary" '
+               'aria-label="Advertisement"></div>\n')
 
 
-def _leader_below_hero(body):
-    i = body.find('class="hero')
-    if i == -1:
-        i = body.find("hero-band")
-    if i == -1:
-        return LEADER_SLOT + body
-    start = body.rfind("<section", 0, i)
-    if start == -1:
-        return LEADER_SLOT + body
-    depth = 0
-    for m in re.finditer(r"</?section\b[^>]*>", body[start:]):
-        depth += -1 if m.group(0).startswith("</") else 1
-        if depth == 0:
-            end = start + m.end()
-            return body[:end] + "\n" + LEADER_SLOT + body[end:]
-    return LEADER_SLOT + body
-
-
-def page(title, desc, path, body, ld_extra="", scripts="", og_image=None):
-    body = _leader_below_hero(body)
-    return head(title, desc, path, ld_extra, og_image=og_image) + body + \
-        (directory() if path == "/" else "") + foot(scripts)
+def page(title, desc, path, body, ld_extra="", scripts="", og_image=None,
+         og_alt=None, ads=True):
+    return head(title, desc, path, ld_extra, og_image=og_image,
+                og_alt=og_alt) + body + \
+        (directory() if path == "/" else "") + foot(scripts, ads=ads)
 
 
 def faq_ld(faqs):
@@ -356,10 +345,9 @@ def cat_faqs(cat):
 def category_page(cat):
     slug, name, _, intro = cat
     imgs = BY_CAT[slug]
-    half = (len(imgs) + 1) // 2
-    cards_top = "".join(img_card(im) for im in imgs[:half])
-    cards_bottom = "".join(img_card(im) for im in imgs[half:])
-    cards = cards_top  # kept for any other use
+    first_row = min(4, len(imgs))
+    cards_top = "".join(img_card(im) for im in imgs[:first_row])
+    cards_bottom = "".join(img_card(im) for im in imgs[first_row:])
     items_ld = {"@context": "https://schema.org", "@type": "ItemList",
                 "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": im[3],
                                      "url": BASE + page_url(im)} for i, im in enumerate(imgs)]}
@@ -375,7 +363,7 @@ def category_page(cat):
 </section>
 <section>
   <div class="img-grid">{cards_top}</div>
-  <div class="ad-slot" data-slot="collection-mid"></div>
+  {NATIVE_SLOT}
   <div class="img-grid">{cards_bottom}</div>
 </section>
 <section>
@@ -394,7 +382,7 @@ def category_page(cat):
         breadcrumb_ld([("WishPics", "/"), (name, f"/{slug}/")])
     return page(f"{name} — Free Download & WhatsApp Share — WishPics",
                 f"{len(imgs)} {name.lower()} — original pictures, free to download at full size and share on WhatsApp. {intro}",
-                f"/{slug}/", body, ld, og_image=BASE + img_url(imgs[0]))
+                f"/{slug}/", body, ld, og_image=BASE + img_url(imgs[0]), og_alt=imgs[0][4])
 
 
 # ------------------------------------------------------------ image pages
@@ -434,7 +422,7 @@ def image_page(im):
   </div>
   <p class="small copy-note" data-copy-note></p>
   <p class="img-nav">{nav_links}</p>
-  <div class="ad-slot" data-slot="image-below"></div>
+  {NATIVE_SLOT}
 </section>
 <section>
   <p class="eyebrow">Same collection</p>
@@ -447,7 +435,7 @@ def image_page(im):
         breadcrumb_ld([("WishPics", "/"), (cat[1], f"/{cat_slug}/"), (im[3], path)])
     return page(f"{im[3]} — WishPics",
                 f"{im[4]}. Free full-size download and one-tap WhatsApp sharing from WishPics.",
-                path, body, ld, og_image=BASE + img_url(im))
+                path, body, ld, og_image=BASE + img_url(im), og_alt=im[4])
 
 
 # ------------------------------------------------------------ home / static
@@ -480,7 +468,7 @@ def home_page():
     fest = [c for c in CATEGORIES if c[0] in ("happy-diwali", "eid-mubarak", "merry-christmas", "happy-holi",
                                              "raksha-bandhan", "pongal-makar-sankranti", "guru-nanak-jayanti")]
     fest_cards = "".join(cat_card(c) for c in fest)
-    gm_slugs = json.dumps([im[0] for im in gm])
+    gm_slugs = json.dumps([{"slug": im[0], "title": im[3], "alt": im[4]} for im in gm])
     occ_options = "".join(
         f'<option value="{c[0]}"{" selected" if c[0] == "happy-birthday" else ""}>{esc(c[1])}</option>'
         for c in CATEGORIES)
@@ -573,12 +561,12 @@ def home_page():
   <div class="img-grid">{gm_cards}</div>
   <p><a class="btn ghost" href="/good-morning/">See all {len(gm)} good morning images</a></p>
 </section>
+{NATIVE_SLOT}
 <section class="band-tint bleed">
   <p class="eyebrow">Every festival</p>
   <h2>Festival wishes</h2>
   <div class="cards">{fest_cards}</div>
 </section>
-<div class="ad-slot" data-slot="home-mid"></div>
 <section>
   <p class="eyebrow">Browse all</p>
   <h2>All collections</h2>
@@ -608,7 +596,7 @@ def home_page():
 </section>
 {occasions_script()}
 """
-    return page("Good Morning & Wishes Images — Free Download & WhatsApp Share — WishPics",
+    return page("Good Morning & Wishes Images — Free Download — WishPics",
                 f"{TOTAL_IMAGES} original good morning, good night, birthday and festival wishes images in English and Hindi. Free full-size downloads and one-tap WhatsApp sharing.",
                 "/", body, faq_ld(HOME_FAQS), '<script src="/assets/js/calendar.js" defer></script>')
 
@@ -647,6 +635,7 @@ def name_card_page():
     <canvas id="nc-canvas" width="1120" height="2240"></canvas>
   </div>
 </section>
+{NATIVE_SLOT}
 """
     body += occasions_script()
     ld = breadcrumb_ld([("WishPics", "/"), ("Name Card Maker", "/name-card/")])
@@ -680,7 +669,7 @@ anyone else. See the <a href="/privacy/">privacy page</a> for the short full sto
 </section>"""
     return page("About WishPics — Original Greeting Images, Made to Share",
                 "WishPics is a free library of original good morning and wishes images in English and Hindi, made for WhatsApp sharing. No copied images, no fortune content.",
-                "/about/", body)
+                "/about/", body, ads=False)
 
 
 def privacy_page():
@@ -698,14 +687,14 @@ served by Adsterra; ad partners may use cookies to show and measure ads.</p>
 </section>"""
     return page("Privacy — WishPics",
                 "WishPics needs no account and collects no personal details. The name card maker runs in your browser only.",
-                "/privacy/", body)
+                "/privacy/", body, ads=False)
 
 
 def not_found():
     return head("Page not found — WishPics", "That page is not here.", "/404.html", noindex=True) + """
 <section class="hero hero-compact"><h1>404 — <span>that picture is not in the album</span></h1>
 <p class="lede">The page does not exist, but the pictures do:</p>
-<p><a class="btn" href="/">See all collections</a></p></section>""" + foot()
+<p><a class="btn" href="/">See all collections</a></p></section>""" + foot(ads=False)
 
 
 PAGES = {}
@@ -727,6 +716,8 @@ def build():
         with open(path, "w", encoding="utf-8") as f:
             f.write(html)
     urls = [BASE + ("/" if rel == "index.html" else "/" + rel.replace("index.html", "")) for rel in PAGES if rel != "404.html"]
+    # Hand-written copy-ready wishes page (not generated above) stays in the sitemap.
+    urls.append(BASE + "/good-morning-wishes-text/")
     sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     sm += [f"<url><loc>{u}</loc></url>" for u in sorted(urls)]
     sm.append("</urlset>")

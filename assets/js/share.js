@@ -16,21 +16,37 @@
   var box = document.querySelector("[data-today]");
   if (box) {
     try {
-      var slugs = JSON.parse(box.getAttribute("data-slugs"));
+      var picks = JSON.parse(box.getAttribute("data-slugs"));
       var now = new Date();
       var start = new Date(now.getFullYear(), 0, 0);
       var doy = Math.floor((now - start) / 86400000);
-      var slug = slugs[doy % slugs.length];
-      var img = box.querySelector("img");
-      var view = box.querySelectorAll('a[href*="/good-morning/"]');
-      if (img && slug) {
-        img.src = "/assets/img/good-morning/" + slug + "-sm.jpg";
-        view.forEach(function (a) {
+      var pick = picks[doy % picks.length];
+      if (pick && pick.slug) {
+        var slug = pick.slug;
+        var page = "/good-morning/" + slug + "/";
+        var thumb = "/assets/img/good-morning/" + slug + "-sm.jpg";
+        var img = box.querySelector("img");
+        if (img) { img.src = thumb; if (pick.alt) img.alt = pick.alt; }
+        var cap = box.querySelector("figcaption");
+        if (cap && pick.title) cap.textContent = pick.title;
+        box.querySelectorAll('a[href*="/good-morning/"]').forEach(function (a) {
           if (a.classList.contains("img-link") || a.textContent.trim() === "View") {
-            a.href = "/good-morning/" + slug + "/";
+            a.href = page;
           }
         });
-        var dl = box.querySelector('a[download]');
+        var wa = box.querySelector("a.wa");
+        if (wa && pick.title) {
+          wa.href = "https://wa.me/?text=" + encodeURIComponent(
+            pick.title + " — download & share free: https://wishes-images.pages.dev" + page);
+        }
+        box.querySelectorAll("[data-slug]").forEach(function (el) {
+          el.setAttribute("data-slug", slug);
+          el.setAttribute("data-cat", "good-morning");
+          if (pick.title) el.setAttribute("data-title", pick.title);
+          el.setAttribute("data-thumb", thumb);
+          el.setAttribute("data-page", page);
+        });
+        var dl = box.querySelector("a[download]");
         if (dl) dl.href = "/assets/img/good-morning/" + slug + ".jpg";
       }
     } catch (e) { /* build-time pick stays */ }

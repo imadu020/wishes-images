@@ -35,14 +35,14 @@ if "wa.me/?text=" not in home:
     fails.append("home: no WhatsApp share links")
 # Wave 4: favourites / recent strips, maker promo, in-content ad slot
 for needle in ("data-fav-strip", "data-recent-strip", "data-fav-wrap", "data-recent-wrap",
-               'data-slot="home-mid"', "maker-promo", "My favourites", "Recently downloaded",
+               'data-slot="native"', "maker-promo", "My favourites", "Recently downloaded",
                "favourites.js", "device only"):
     if needle not in home:
         fails.append(f"home: Wave 4 needle '{needle}' missing")
 for c in CATEGORIES:
     html = read(f"{c[0]}/index.html")
-    if 'data-slot="collection-mid"' not in html:
-        fails.append(f"{c[0]}: collection-mid ad slot missing")
+    if html.count('data-slot="native"') != 1:
+        fails.append(f"{c[0]}: expected exactly 1 native ad slot")
     if "data-fav" not in html:
         fails.append(f"{c[0]}: favourite buttons missing")
     for im in BY_CAT[c[0]]:
@@ -50,7 +50,7 @@ for c in CATEGORIES:
             fails.append(f"{c[0]}: card link missing for {im[0]}")
         page = read(f"{c[0]}/{im[0]}/index.html")
         for needle in ("download", "wa.me/?text=", "data-copy", "ImageObject",
-                       "data-fav", "data-dl", 'data-slot="image-below"', "favourites.js"):
+                       "data-fav", "data-dl", 'data-slot="native"', "favourites.js"):
             if needle not in page:
                 fails.append(f"{c[0]}/{im[0]}: '{needle}' missing on image page")
 # Wave 4 JS: device-only persistence, no invented ad keys / Smartlink
@@ -62,11 +62,17 @@ nc_js = read("assets/js/namecard.js")
 if "wpNameCardV1" not in nc_js or "localStorage" not in nc_js:
     fails.append("namecard.js: state persistence missing")
 ads_js = read("assets/js/ads.js")
-if 'smartlink: ""' not in ads_js:
-    fails.append("ads.js: Smartlink must stay empty until a real key exists")
-for bad in ("popunder", "social-bar.com", "socialbar"):
-    if bad in ads_js.lower().replace("no popunder", "").replace("no social bar", ""):
-        fails.append(f"ads.js: forbidden format reference '{bad}'")
+# 20 Dec 2026 ads order: one Native slot/page, no key invented for this
+# missing-key site, no other ad formats anywhere in the loader.
+if "PASTE_NATIVE_KEY" not in ads_js:
+    fails.append("ads.js: PASTE_NATIVE_KEY placeholder missing")
+for bad in ("popunder", "social-bar", "socialbar", "smartlink", "page-top",
+            "page-bottom", "home-mid", "collection-mid", "image-below",
+            "728x90", "300x250"):
+    if bad in ads_js.lower():
+        fails.append(f"ads.js: forbidden/removed format reference '{bad}'")
+if ads_js.count("invoke.js") != 1:
+    fails.append("ads.js: expected exactly one (placeholder) invoke reference")
 # Devanagari integrity (spelling): the three checked Hindi greetings must
 # survive byte-for-byte in the catalogue and on the built Hindi pages.
 for word in ("सुप्रभात", "शुभ रात्रि", "जन्मदिन मुबारक"):
@@ -78,7 +84,7 @@ for rel, word in (("suprabhat/index.html", "सुप्रभात"), ("shubh-
         fails.append(f"{rel}: Devanagari '{word}' missing/corrupted")
 sm = read("sitemap.xml")
 n_urls = sm.count("<loc>")
-expected = 1 + len(CATEGORIES) + TOTAL_IMAGES + 3  # home + cats + images + name-card/about/privacy
+expected = 1 + len(CATEGORIES) + TOTAL_IMAGES + 4  # home + cats + images + name-card/about/privacy/wishes-text
 if n_urls != expected:
     fails.append(f"sitemap: {n_urls} URLs, expected {expected}")
 nc = read("name-card/index.html")
@@ -116,10 +122,40 @@ for needle in ("wpOccasionsV1", "localStorage", "RRULE:FREQ=YEARLY", "text/calen
     if needle not in cal_js:
         fails.append(f"calendar.js: '{needle}' missing")
 if "window.open" in cal_js or "ADS_CONFIG" in cal_js:
-    fails.append("calendar.js: download must stay clean — no Smartlink wiring until keys land (CHAIN_OWED item 11)")
+    fails.append("calendar.js: download must stay clean — no ad wiring")
 privacy = read("privacy/index.html")
 if "Occasion Calendar" not in privacy:
     fails.append("privacy: occasion calendar localStorage disclosure missing")
+
+# 20 Dec 2026: exactly 1 native slot on content pages, 0 + no ads.js on
+# privacy/about/404; skip link + og:image:alt everywhere built.
+import glob as _glob
+_ad_free = {"about/index.html", "privacy/index.html", "404.html"}
+_pages = sorted(_glob.glob(os.path.join(ROOT, "**", "index.html"), recursive=True))
+_pages.append(os.path.join(ROOT, "404.html"))
+_n_content = 0
+for _p in _pages:
+    _rel = os.path.relpath(_p, ROOT)
+    if _rel == "fleet-search-snippet.html":
+        continue
+    _h = open(_p, encoding="utf-8").read()
+    if 'class="skip-link" href="#main"' not in _h or 'id="main"' not in _h:
+        fails.append(f"{_rel}: skip link / main id missing")
+    if 'property="og:image:alt"' not in _h:
+        fails.append(f"{_rel}: og:image:alt missing")
+    if _rel in _ad_free:
+        if "ad-slot" in _h or "ads.js" in _h:
+            fails.append(f"{_rel}: must be ad-free (no slot, no ads.js)")
+    else:
+        _n_content += 1
+        if _h.count('data-slot="native"') != 1 or _h.count("ad-slot") != 1:
+            fails.append(f"{_rel}: expected exactly 1 native ad slot")
+        if _h.count("/assets/js/ads.js") != 1:
+            fails.append(f"{_rel}: expected exactly 1 ads.js include")
+print(f"slot audit: {_n_content} content pages x1 native, {len(_ad_free)} ad-free")
+_title = re.search(r"<title>([^<]+)</title>", home).group(1)
+if len(_title) > 60:
+    fails.append(f"home title {len(_title)} chars > 60")
 
 if fails:
     print("\nFAILURES:")

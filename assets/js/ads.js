@@ -1,122 +1,68 @@
-/* WishPics — ad loader (fleet pattern).
-   Adsterra registration is part of the launch chain: slots stay EMPTY
-   (placeholders) until the site's own invoke keys exist, then they are
-   pasted into ADS_CONFIG below exactly like sibling sites.
-   page-top = 728x90 banner · page-bottom = 300x250 banner + Native banner.
-   Wave 4 in-content slot STRUCTURES (labelled, in-flow, never covering an
-   image and never styled like a greeting card; they stay empty and remove
-   themselves until real keys land — see CHAIN_OWED.md):
-   home-mid = homepage, between the Festival wishes and All collections rows ·
-   collection-mid = collection pages, mid-grid · image-below = image pages,
-   below the image and its share row.
-   No popunder, no social bar — ever. Empty slots remove themselves. */
+/* WishPics — ad loader. 20 Dec 2026 ads order: exactly ONE Native
+   slot per content page, near the images/result. Privacy, about and
+   404 pages carry no slot and do not load this file.
+   This site has NO Adsterra key yet (one of the missing-key sites):
+   the slot stays empty and removes itself until this site's OWN
+   Native key is created in Imad's Adsterra account and pasted below.
+   Never paste another site's key here. */
 window.ADS_CONFIG = {
   slots: {
-    /* "page-top": "<script>atOptions={'key':'PASTE_728x90_KEY','format':'iframe','height':90,'width':728,'params':{}};</script><script data-cfasync=\"false\" src=\"https://HOST/22/PASTE_728x90_KEY/invoke.js\"></script>", */
-    /* "page-bottom": "<script>atOptions={'key':'PASTE_300x250_KEY','format':'iframe','height':250,'width':300,'params':{}};</script><script data-cfasync=\"false\" src=\"https://HOST/22/PASTE_300x250_KEY/invoke.js\"></script><script async fetchpriority=\"high\" data-cfasync=\"false\" src=\"https://HOST/21/PASTE_NATIVE_KEY/invoke.js\"></script><div id=\"container-PASTE_NATIVE_KEY\"></div>", */
-    /* "home-mid": "<script>atOptions={'key':'PASTE_300x250_KEY','format':'iframe','height':250,'width':300,'params':{}};</script><script data-cfasync=\"false\" src=\"https://HOST/22/PASTE_300x250_KEY/invoke.js\"></script>", */
-    /* "collection-mid": "<script>atOptions={'key':'PASTE_300x250_KEY','format':'iframe','height':250,'width':300,'params':{}};</script><script data-cfasync=\"false\" src=\"https://HOST/22/PASTE_300x250_KEY/invoke.js\"></script>", */
-    /* "image-below": "<script>atOptions={'key':'PASTE_300x250_KEY','format':'iframe','height':250,'width':300,'params':{}};</script><script data-cfasync=\"false\" src=\"https://HOST/22/PASTE_300x250_KEY/invoke.js\"></script>" */
-  },
-  /* Labelled footer Smartlink goes here when the site's key exists:
-     smartlink: "https://HOST/4/PASTE_SMARTLINK_KEY" (rendered in the footer as "Sponsored") */
-  smartlink: ""
+    /* PASTE_NATIVE_KEY: when this site's own Adsterra Native Banner
+       unit exists, uncomment and replace PASTE_NATIVE_KEY (both
+       places) and HOST with the values from its invoke code:
+    "native": "<script async data-cfasync=\"false\" src=\"https://HOST/21/PASTE_NATIVE_KEY/invoke.js\"></script><div id=\"container-PASTE_NATIVE_KEY\"></div>"
+    */
+  }
 };
 
-/* Loader (16 Dec 2026 ads audit fix, fleet pattern from image-tools):
-   - Slots load ONE AT A TIME. Banner units share the global
-     `atOptions`; injecting both at once let the second unit's config
-     overwrite the first before its script ran, so at most one banner
-     could show. Sequential loading keeps each config with its script.
-   - The label appears only when an ad actually fills.
-   - A slot whose ad never fills removes itself after 20s (was 4.5s,
-     which deleted slow-filling ads on mobile connections).
-   - A slot hidden by CSS at this width (728px leader on phones) is
-     not loaded at all — no invisible impressions.
-   - Empty config (keys not yet captured): every slot removes itself
-     at once, nothing shows, no blank box. Paste this site's own
-     Adsterra codes into ADS_CONFIG above when they exist. */
+/* Loader: the label appears only when an ad actually fills; a slot
+   with no key removes itself at once (no blank box), and a slot whose
+   ad never fills removes itself after 20s. */
 (function () {
   var cfg = window.ADS_CONFIG || { slots: {} };
   function run() {
-    if (cfg.smartlink) {
-      var foot = document.querySelector(".site-foot-in, footer .foot-in, footer");
-      if (foot && !foot.querySelector(".ad-sponsored")) {
-        var p = document.createElement("p");
-        p.className = "small ad-sponsored";
-        var a = document.createElement("a");
-        a.href = cfg.smartlink;
-        a.rel = "sponsored noopener";
-        a.textContent = "Sponsored";
-        p.appendChild(a);
-        foot.appendChild(p);
-      }
-    }
-    var queue = Array.prototype.slice.call(
-      document.querySelectorAll(".ad-slot[data-slot]"));
-    function filled(el) {
-      var ok = false;
+    var el = document.querySelector('.ad-slot[data-slot="native"]');
+    if (!el) return;
+    var code = cfg.slots.native;
+    if (!code) { el.remove(); return; }
+    var label = document.createElement("div");
+    label.className = "ad-label";
+    label.textContent = "Advertisement";
+    label.style.display = "none";
+    var body = document.createElement("div");
+    body.className = "ad-body";
+    body.innerHTML = code;
+    el.appendChild(label);
+    el.appendChild(body);
+    var tries = 0;
+    var t = setInterval(function () {
+      tries++;
+      var filled = false;
       el.querySelectorAll("iframe").forEach(function (f) {
-        if (f.offsetHeight > 0) ok = true;
+        if (f.offsetHeight > 0) filled = true;
       });
-      if (!ok) {
+      if (!filled) {
         el.querySelectorAll("[id^='container-']").forEach(function (c) {
-          if (c.childElementCount > 0 && c.offsetHeight > 0) ok = true;
+          if (c.childElementCount > 0 && c.offsetHeight > 0) filled = true;
         });
       }
-      return ok;
-    }
-    function watch(el, label) {
-      var tries = 0;
-      var t = setInterval(function () {
-        tries++;
-        if (filled(el)) {
-          el.classList.add("filled");
-          label.style.display = "";
-          clearInterval(t);
-        } else if (tries >= 40) { /* 20s */
-          clearInterval(t);
-          el.remove();
-        }
-      }, 500);
-    }
-    function loadNext() {
-      var el = queue.shift();
-      if (!el) return;
-      var code = cfg.slots[el.getAttribute("data-slot")];
-      if (!code) { el.remove(); loadNext(); return; }
-      if (getComputedStyle(el).display === "none") { loadNext(); return; }
-      var label = document.createElement("div");
-      label.className = "ad-label";
-      label.textContent = "Advertisement";
-      label.style.display = "none";
-      var body = document.createElement("div");
-      body.className = "ad-body";
-      body.innerHTML = code;
-      el.appendChild(label);
-      el.appendChild(body);
-      watch(el, label);
-      var scripts = Array.prototype.slice.call(body.querySelectorAll("script"));
-      (function runScript() {
-        var old = scripts.shift();
-        if (!old) { loadNext(); return; }
-        var s = document.createElement("script");
-        for (var i = 0; i < old.attributes.length; i++) {
-          s.setAttribute(old.attributes[i].name, old.attributes[i].value);
-        }
-        if (old.textContent) s.textContent = old.textContent;
-        var advanced = false;
-        function advance() { if (!advanced) { advanced = true; runScript(); } }
-        if (s.src) {
-          s.onload = advance;
-          s.onerror = advance;
-          setTimeout(advance, 4000); /* never stall the queue */
-        }
-        old.replaceWith(s);
-        if (!s.src) advance();
-      })();
-    }
-    loadNext();
+      if (filled) {
+        el.classList.add("filled");
+        label.style.display = "";
+        clearInterval(t);
+      } else if (tries >= 40) { /* 20s */
+        clearInterval(t);
+        el.remove();
+      }
+    }, 500);
+    Array.prototype.slice.call(body.querySelectorAll("script")).forEach(function (old) {
+      var s = document.createElement("script");
+      for (var i = 0; i < old.attributes.length; i++) {
+        s.setAttribute(old.attributes[i].name, old.attributes[i].value);
+      }
+      if (old.textContent) s.textContent = old.textContent;
+      old.replaceWith(s);
+    });
   }
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", run);
