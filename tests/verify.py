@@ -84,12 +84,34 @@ for rel, word in (("suprabhat/index.html", "सुप्रभात"), ("shubh-
         fails.append(f"{rel}: Devanagari '{word}' missing/corrupted")
 sm = read("sitemap.xml")
 n_urls = sm.count("<loc>")
-expected = 1 + len(CATEGORIES) + TOTAL_IMAGES + 4  # home + cats + images + name-card/about/privacy/wishes-text
+expected = 1 + len(CATEGORIES) + TOTAL_IMAGES + 5  # home + cats + images + name-card/about/privacy/wishes-text/christmas-wishes
 if n_urls != expected:
     fails.append(f"sitemap: {n_urls} URLs, expected {expected}")
 nc = read("name-card/index.html")
 if "nc-canvas" not in nc or "namecard.js" not in nc:
     fails.append("name-card tool incomplete")
+# 23 Dec 2026 slot: occasion name cards + copy-ready wishes pages
+for needle in ("nc-occasion", "nc-size", "nc-share", 'value="happy-birthday"',
+               'value="merry-christmas"', "Merry Christmas &amp; Happy New Year",
+               "WhatsApp Status", "1120 × 1120"):
+    if needle not in nc:
+        fails.append(f"name-card: '{needle}' missing")
+for rel, needles in (
+    ("merry-christmas-wishes/index.html",
+     ("Friday 25 December 2026", "data-copy-text", "wa.me/?text=",
+      "/name-card/?occasion=merry-christmas", "Answer in 10 seconds")),
+    ("good-morning-wishes-text/index.html",
+     ("data-copy-text", "सुप्रभात", "Answer in 10 seconds", "/name-card/")),
+    ("merry-christmas/index.html",
+     ("/merry-christmas-wishes/", "/name-card/?occasion=merry-christmas")),
+    ("happy-birthday/index.html", ("/name-card/?occasion=happy-birthday",)),
+):
+    _h = read(rel)
+    for needle in needles:
+        if needle not in _h:
+            fails.append(f"{rel}: '{needle}' missing")
+if "occasion" not in nc_js or "canShare" not in nc_js:
+    fails.append("namecard.js: occasion/share support missing")
 # Wave D: birthday & occasion calendar, coming-up strip, .ics export,
 # next-occasion card. Occasion matching uses only existing collection
 # tags, and NO occasion may carry an invented explicit date.

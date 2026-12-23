@@ -118,7 +118,7 @@ def head(title, desc, path, ld_extra="", noindex=False, og_image=None, og_alt=No
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/style.css?v=rounded18">
+<link rel="stylesheet" href="/assets/css/style.css?v=occasion23">
 <script type="application/ld+json">{ld}</script>
 {ld_extra}
 </head>
@@ -351,6 +351,16 @@ def category_page(cat):
     items_ld = {"@context": "https://schema.org", "@type": "ItemList",
                 "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": im[3],
                                      "url": BASE + page_url(im)} for i, im in enumerate(imgs)]}
+    cta = ""
+    if slug in NAME_CARD_OCCASIONS:
+        cta += (f'<p><a class="btn" href="/name-card/?occasion={slug}">'
+                f'Put a name on a {esc(NAME_CARD_OCCASIONS[slug][0])} card — free</a></p>')
+    if slug == "merry-christmas":
+        cta += ('<p><a class="btn ghost" href="/merry-christmas-wishes/">'
+                'Merry Christmas wishes to copy &amp; send</a></p>')
+    if slug == "good-morning":
+        cta += ('<p><a class="btn ghost" href="/good-morning-wishes-text/">'
+                'Good morning wishes to copy &amp; send</a></p>')
     rel = [c for c in CATEGORIES if c[0] != slug][:3]
     rel_cards = "".join(cat_card(c) for c in rel)
     body = f"""
@@ -360,6 +370,7 @@ def category_page(cat):
   <p class="lede">{esc(intro)}</p>
   <p class="chip-row"><span class="chip chip-big">{len(imgs)} images</span>
   <span class="chip chip-big chip-clean">Free · No sign-up · Full size</span></p>
+  {cta}
 </section>
 <section>
   <div class="img-grid">{cards_top}</div>
@@ -448,8 +459,8 @@ HOME_FAQS = [
      "Tap the green WhatsApp button on any image and pick the chat — or download the picture first and attach it yourself. Both work on phone and computer."),
     ("Do you have good morning images in Hindi?",
      "Yes — the Suprabhat collection has good morning images with सुप्रभात written on the picture, and there are Hindi collections for good night (शुभ रात्रि) and birthdays (जन्मदिन मुबारक) too."),
-    ("Can I put my name on a good morning card?",
-     "Yes — the free Name Card Maker on this site lets you choose a morning picture, type any name, and download a personal card. It runs in your browser; nothing is uploaded."),
+    ("Can I put my name on a good morning, birthday or Christmas card?",
+     "Yes — the free Name Card Maker lets you pick the occasion (good morning, birthday, Merry Christmas, good night, thank you, Eid, Diwali and more), choose a picture, type any name, and download or share the card in WhatsApp Status (1120 × 2240) or square (1120 × 1120) size. It runs in your browser; nothing is uploaded."),
     ("Where do the images come from?",
      "Every image was created for WishPics. They are not copied from other sites, which is why the spelling on them is correct — including the Hindi text, which was checked letter by letter."),
 ]
@@ -517,8 +528,10 @@ def home_page():
 <section class="maker-promo">
   <p class="eyebrow">Name Card Maker</p>
   <h2>Make it personal — a name card in under 30 seconds</h2>
-  <p>Pick a morning picture, type any name — English or हिंदी — and download a personal good morning card, ready for WhatsApp. It runs entirely in your browser, and your last picture, greeting and name are remembered on this device only, so tomorrow's card takes seconds.</p>
-  <p><a class="btn" href="/name-card/">Open the free Name Card Maker</a></p>
+  <p>Pick an occasion — good morning, birthday, Merry Christmas, good night, thank you and more — type any name, English or हिंदी, and download or share a personal card in WhatsApp Status or square size. It runs entirely in your browser, and your last picture, greeting and name are remembered on this device only, so the next card takes seconds.</p>
+  <p><a class="btn" href="/name-card/">Open the free Name Card Maker</a>
+  <a class="btn ghost" href="/name-card/?occasion=happy-birthday">Birthday card with name</a>
+  <a class="btn ghost" href="/name-card/?occasion=merry-christmas">Christmas card with name</a></p>
 </section>
 <section class="occ-calendar">
   <p class="eyebrow">Never miss a date</p>
@@ -578,7 +591,7 @@ def home_page():
   <div class="steps">
     <div class="step"><strong>1. Pick a picture</strong>Choose a collection — morning, night, birthday or a festival — and open the image you like.</div>
     <div class="step"><strong>2. Download or WhatsApp it</strong>Every image has a Download button (full size) and a WhatsApp button that opens your chats with the image page ready to send.</div>
-    <div class="step"><strong>3. Make it personal</strong>Use the free Name Card Maker to put a name on a morning card — it takes ten seconds and runs entirely in your browser.</div>
+    <div class="step"><strong>3. Make it personal</strong>Use the free Name Card Maker to put a name on a morning, birthday or Christmas card — it takes ten seconds and runs entirely in your browser.</div>
     <div class="step"><strong>4. Come back tomorrow</strong>A new Today's Image every morning, and festival collections ready before every big day.</div>
   </div>
 </section>
@@ -601,47 +614,239 @@ def home_page():
                 "/", body, faq_ld(HOME_FAQS), '<script src="/assets/js/calendar.js" defer></script>')
 
 
+# Occasions the Name Card Maker can letter: category slug -> (label, greetings).
+# Templates are the collection's own first pictures; greetings match the words
+# baked into those collections. Added 23 Dec 2026 (mined Q2/Q6 + fresh SERP:
+# birthday/Christmas "image with name" is the ranking format; ours was
+# morning-only).
+NAME_CARD_OCCASIONS = {
+    "good-morning": ("Good Morning", ["Good Morning", "सुप्रभात"]),
+    "happy-birthday": ("Happy Birthday", ["Happy Birthday", "जन्मदिन मुबारक"]),
+    "merry-christmas": ("Merry Christmas", ["Merry Christmas", "Merry Christmas & Happy New Year"]),
+    "good-night": ("Good Night", ["Good Night", "शुभ रात्रि"]),
+    "thank-you": ("Thank You", ["Thank You", "Thank You So Much"]),
+    "congratulations": ("Congratulations", ["Congratulations", "Well Done"]),
+    "eid-mubarak": ("Eid Mubarak", ["Eid Mubarak"]),
+    "happy-diwali": ("Happy Diwali", ["Happy Diwali", "शुभ दीपावली"]),
+    "get-well-soon": ("Get Well Soon", ["Get Well Soon"]),
+}
+
+
 def name_card_page():
-    templates = BY_CAT["good-morning"][:6]
-    tpl = "".join(
-        f'<button type="button" class="tpl" data-tpl="{img_url(im)}"><img src="{thumb_url(im)}" alt="{esc(im[4])}" loading="lazy" width="120" height="240"></button>'
-        for im in templates)
+    tpl = ""
+    occ_opts = ""
+    greet_opts = ""
+    for slug, (label, greetings) in NAME_CARD_OCCASIONS.items():
+        occ_opts += f'<option value="{slug}">{esc(label)}</option>'
+        greet_opts += f'<optgroup label="{esc(label)}">' + "".join(
+            f'<option value="{esc(g)}" data-occ="{slug}">{esc(g)}</option>' for g in greetings) + "</optgroup>"
+        for im in BY_CAT[slug][:4]:
+            tpl += (f'<button type="button" class="tpl" data-tpl="{img_url(im)}" data-occ="{slug}"'
+                    f' aria-label="{esc(im[3])}"><img src="{thumb_url(im)}" alt="{esc(im[4])}"'
+                    f' loading="lazy" width="120" height="240"></button>')
+    faqs = [
+        ("How do I put my name on a good morning card?",
+         "Pick Good Morning above, choose a picture, type the name, then Download or Share. The card is made in your browser at full size — nothing is uploaded."),
+        ("Can I make a happy birthday image with a name?",
+         "Yes. Choose Happy Birthday (or open this page with ?occasion=happy-birthday), pick a birthday picture, type their name, and download or share it on WhatsApp. Square size suits a chat; Status size fills a WhatsApp status."),
+        ("Can I make a Merry Christmas card with a name?",
+         "Yes. Choose Merry Christmas, pick a Christmas picture, type the name, and send it. Christmas Day 2026 is Friday 25 December, so Christmas Eve (Thursday 24 December) or Christmas morning is when most people send theirs."),
+        ("What size should I use for WhatsApp status?",
+         "Status size (1120 × 2240) fills the phone screen on a WhatsApp status. Square (1120 × 1120) opens fully in chats and groups, so the name is never cropped."),
+        ("Is the name card maker free? Is there a watermark?",
+         "Free, no sign-up, and no watermark — only a small \u201cMade free at WishPics\u201d line at the bottom of the card. Your name never leaves your device."),
+    ]
     body = f"""
 <section class="hero hero-compact">
   <p class="kicker">Free tool</p>
-  <h1>Put your name on a <span>good morning card</span></h1>
-  <p class="lede">Choose a picture, type a name, download a personal good morning card — free. Everything happens in your browser: your name is never uploaded anywhere.</p>
+  <h1>Put a name on a <span>wishes card</span></h1>
+  <p class="lede">Good morning, happy birthday, Merry Christmas and more — choose the occasion and a picture, type a name, then download or share the card. Free, no sign-up, no watermark. Everything happens in your browser: the name is never uploaded anywhere.</p>
+  <p class="chip-row"><span class="chip chip-big chip-clean">Free · No sign-up · Runs on your device</span></p>
 </section>
 <p class="next-occasion" data-next-occasion hidden></p>
 <section class="tool">
   <div class="tool-controls">
-    <label>1. Choose a picture</label>
+    <label for="nc-occasion">1. Choose the occasion</label>
+    <select id="nc-occasion">{occ_opts}</select>
+    <label>2. Choose a picture</label>
     <div class="tpl-row">{tpl}</div>
-    <label for="nc-greeting">2. Choose the greeting</label>
-    <select id="nc-greeting">
-      <option>Good Morning</option>
-      <option>सुप्रभात</option>
-      <option>Good Night</option>
-      <option>शुभ रात्रि</option>
-      <option>Happy Birthday</option>
-      <option>जन्मदिन मुबारक</option>
-    </select>
-    <label for="nc-name">3. Type the name</label>
+    <label for="nc-greeting">3. Choose the greeting</label>
+    <select id="nc-greeting">{greet_opts}</select>
+    <label for="nc-name">4. Type the name</label>
     <input id="nc-name" type="text" maxlength="30" placeholder="e.g. Priya, Mummy, Sir…">
+    <label for="nc-size">5. Choose the size</label>
+    <select id="nc-size">
+      <option value="status">WhatsApp Status — tall (1120 × 2240)</option>
+      <option value="square">Square for chats &amp; groups (1120 × 1120)</option>
+    </select>
     <button type="button" class="btn" id="nc-download">Download my card</button>
-    <p class="small">The card is made on your device at full size (1120 × 2240) — ready to send on WhatsApp. Your picture choice, greeting and name are remembered on this device only, so your next card is even quicker — nothing is uploaded.</p>
+    <button type="button" class="btn wa" id="nc-share">Share my card</button>
+    <p class="small" data-nc-note></p>
+    <p class="small">The card is made on your device at full size, ready to send on WhatsApp. Your occasion, picture, greeting, name and size are remembered on this device only, so your next card is even quicker — nothing is uploaded.</p>
   </div>
   <div class="tool-preview">
     <canvas id="nc-canvas" width="1120" height="2240"></canvas>
   </div>
 </section>
 {NATIVE_SLOT}
+<section>
+  <p class="eyebrow">Good to know</p>
+  <h2>Questions</h2>
+  {faq_html(faqs)}
+  <p>Prefer ready-made pictures? Browse <a href="/good-morning/">good morning images</a>,
+  <a href="/happy-birthday/">happy birthday images</a> and
+  <a href="/merry-christmas/">Merry Christmas images</a>, or copy a line from
+  <a href="/good-morning-wishes-text/">good morning wishes to copy</a> and
+  <a href="/merry-christmas-wishes/">Merry Christmas wishes to copy</a>.</p>
+</section>
 """
     body += occasions_script()
-    ld = breadcrumb_ld([("WishPics", "/"), ("Name Card Maker", "/name-card/")])
-    return page("Name Card Maker — Put Your Name on a Good Morning Card — WishPics",
-                "Free name card maker: choose a good morning picture, add any name, and download a personal greeting card. Runs in your browser — nothing is uploaded.",
-                "/name-card/", body, ld, '<script src="/assets/js/calendar.js" defer></script><script src="/assets/js/namecard.js" defer></script>')
+    ld = faq_ld(faqs) + breadcrumb_ld([("WishPics", "/"), ("Name Card Maker", "/name-card/")])
+    return page("Name Card Maker — Birthday, Christmas & Morning Cards — WishPics",
+                "Free name card maker: good morning, happy birthday and Merry Christmas cards with any name. Download or share in WhatsApp Status or square size. Runs in your browser — nothing is uploaded.",
+                "/name-card/", body, ld, '<script src="/assets/js/calendar.js" defer></script><script src="/assets/js/namecard.js?v=occasion23" defer></script>')
+
+
+
+# Copy-ready wish lines (mined Q5: copy-ready text dominates the niche).
+# Good-morning page was hand-written outside the generator until 23 Dec 2026;
+# it is generated here now so rebuilds cannot wipe or stale it. The Christmas
+# page is new the same day (Christmas Eve 24 Dec, Christmas Day Fri 25 Dec 2026).
+def _wish_list(lines):
+    items = "".join(
+        f'<li><span class="wish-text">{esc(t)}</span>'
+        f'<button type="button" class="btn small ghost" data-copy-text="{esc(t)}">Copy</button>'
+        f'<a class="btn small wa" target="_blank" rel="noopener" '
+        f'href="https://wa.me/?text={urllib.parse.quote(t)}">WhatsApp</a></li>'
+        for t in lines)
+    return f'<ul class="wish-list">{items}</ul>'
+
+
+COPY_SCRIPT = """<script>
+document.querySelectorAll("[data-copy-text]").forEach(function(b){
+  b.addEventListener("click",function(){
+    var t=b.getAttribute("data-copy-text");
+    function done(){b.textContent="Copied \u2713";setTimeout(function(){b.textContent="Copy";},1600);}
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done,function(){window.prompt("Copy this wish:",t);});}
+    else{window.prompt("Copy this wish:",t);}
+  });
+});
+</script>"""
+
+
+def good_morning_wishes_page():
+    en = ["Good morning! May your day be filled with health, peace and good news.",
+          "Wishing you a morning as bright as your smile. Have a wonderful day!",
+          "May today bring you one step closer to everything you are working for. Good morning!",
+          "New day, new mercy, new chances. Good morning — make it count.",
+          "Good morning! Stay grateful, stay kind, and let the day surprise you.",
+          "Good morning to you and your family — health, peace and a calm heart today.",
+          "The sun is up and so are new chances. Good morning, have a great day ahead!"]
+    hi = ["सुप्रभात! आपका दिन स्वास्थ्य, शांति और खुशखबरी से भरा रहे।",
+          "नई सुबह, नई उम्मीद। आपका दिन मंगलमय हो — सुप्रभात!",
+          "सुप्रभात! आज का दिन आपके लिए सफलता और मुस्कान लेकर आए।",
+          "उठिए, मुस्कुराइए और दिन की शुरुआत अच्छे विचारों से कीजिए। सुप्रभात!"]
+    faqs = [
+        ("What is a good morning wish to copy and send on WhatsApp?",
+         "Short, warm and personal works best — pick any line on this page, tap Copy, and paste it into WhatsApp, or pair it with a free good morning image from the collection. Adding the person's name makes it feel written for them."),
+        ("How do I put my name on a good morning card?",
+         "Use the free Name Card Maker on this site: choose the occasion and a picture, type the name, then download or share the card — no watermark, and the name never leaves your device."),
+        ("Are these wishes and images free to share?",
+         "Yes — original text and images, free to download and share for personal use, no sign-up and no watermark."),
+    ]
+    cards = "".join(img_card(im) for im in BY_CAT["good-morning"][:4])
+    body = f"""
+<section class="hero hero-compact">
+  <p class="kicker">Copy &amp; send</p>
+  <h1>Good Morning Wishes to Copy — <span>English &amp; Hindi (सुप्रभात)</span></h1>
+  <p class="answer10">Answer in 10 seconds: tap <strong>Copy</strong> on any line and paste it into WhatsApp — or tap <strong>WhatsApp</strong> to send it straight away. Pair the text with a free image from the <a href="/good-morning/">good morning images</a> or <a href="/suprabhat/">सुप्रभात collection</a>. Original lines, no watermark, no sign-up.</p>
+</section>
+<section>
+  <h2>Good morning wishes in English</h2>
+  {_wish_list(en)}
+  {NATIVE_SLOT}
+  <h2>सुप्रभात शुभकामनाएँ (Hindi)</h2>
+  {_wish_list(hi)}
+  <p>Want a name on the card? The <a href="/name-card/">Name Card Maker</a> adds it free.
+  Birthday coming up? See <a href="/happy-birthday/">birthday wishes images</a>,
+  <a href="/janmdin-mubarak/">जन्मदिन मुबारक</a> and the
+  <a href="/name-card/?occasion=happy-birthday">birthday card with name</a>.</p>
+  <p class="chip-row"><span class="chip chip-big chip-clean">Free · No sign-up · No watermark · WhatsApp-ready</span></p>
+</section>
+<section>
+  <h2>Pair it with a picture</h2>
+  <div class="img-grid">{cards}</div>
+</section>
+<section>
+  <p class="eyebrow">Good to know</p>
+  <h2>Questions</h2>
+  {faq_html(faqs)}
+</section>
+"""
+    ld = faq_ld(faqs) + breadcrumb_ld([("WishPics", "/"), ("Good Morning Wishes to Copy", "/good-morning-wishes-text/")])
+    return page("Good Morning Wishes to Copy — English & Hindi सुप्रभात | WishPics",
+                "Copy-ready good morning wishes in English and Hindi (सुप्रभात) with one-tap copy and WhatsApp send, plus free images and a name card maker. No watermark.",
+                "/good-morning-wishes-text/", body, ld, COPY_SCRIPT,
+                og_image=BASE + img_url(BY_CAT["good-morning"][0]), og_alt=BY_CAT["good-morning"][0][4])
+
+
+def christmas_wishes_page():
+    family = ["Merry Christmas! Wishing you and your family health, peace and a home full of laughter.",
+              "Merry Christmas to the people who make every day feel like a celebration. Love and warm wishes to you all.",
+              "May your Christmas be calm, your table full and your heart light. Merry Christmas!"]
+    friends = ["Merry Christmas! Hope your holidays are warm, restful and full of good company.",
+               "Sending you Christmas wishes and a big thank-you for being part of my year. Merry Christmas!",
+               "Merry Christmas — eat well, rest well, and come back smiling in the New Year."]
+    work = ["Merry Christmas and Happy New Year. Thank you for your support this year — wishing you a restful holiday.",
+            "Warm Christmas wishes to you and your family, and every success in the year ahead."]
+    short = ["Merry Christmas! 🎄 Wishing you warmth, joy and time with the people you love.",
+             "Merry Christmas & Happy New Year! ✨",
+             "Peace, health and happiness this Christmas. 🎄"]
+    faqs = [
+        ("When is Christmas Day in 2026?",
+         "Christmas Day 2026 is Friday 25 December 2026, and Christmas Eve is Thursday 24 December. Most people send their wishes on Christmas Eve or Christmas morning."),
+        ("What is a good Merry Christmas wish to copy and send on WhatsApp?",
+         "Pick a line above, tap Copy, and paste it into WhatsApp — or tap WhatsApp to send it in one go. Adding the person's name, or pairing the line with a free Christmas image, makes it feel personal instead of forwarded."),
+        ("How do I make a Merry Christmas card with a name?",
+         "Open the free Name Card Maker with the Christmas occasion, choose a picture, type the name, then download or share the card in WhatsApp Status or square size. No watermark, and the name never leaves your device."),
+        ("Are these Christmas wishes and images free to share?",
+         "Yes — original text and images, free to download and share for personal use, no sign-up and no watermark."),
+    ]
+    cards = "".join(img_card(im) for im in BY_CAT["merry-christmas"])
+    body = f"""
+<section class="hero hero-compact">
+  <p class="kicker">Copy &amp; send · Christmas Day is Friday 25 December 2026</p>
+  <h1>Merry Christmas Wishes to Copy — <span>for WhatsApp</span></h1>
+  <p class="answer10">Answer in 10 seconds: tap <strong>Copy</strong> on any line and paste it into WhatsApp, or tap <strong>WhatsApp</strong> to send it now. Want their name on a picture instead? Make a free <a href="/name-card/?occasion=merry-christmas">Christmas card with name</a>, or download from the <a href="/merry-christmas/">Merry Christmas images</a>. No watermark, no sign-up.</p>
+</section>
+<section>
+  <h2>Christmas wishes for family</h2>
+  {_wish_list(family)}
+  <h2>Christmas wishes for friends</h2>
+  {_wish_list(friends)}
+  {NATIVE_SLOT}
+  <h2>Christmas wishes for colleagues &amp; teachers</h2>
+  {_wish_list(work)}
+  <h2>Short Christmas wishes for WhatsApp status</h2>
+  {_wish_list(short)}
+  <p class="chip-row"><span class="chip chip-big chip-clean">Free · No sign-up · No watermark · WhatsApp-ready</span></p>
+</section>
+<section>
+  <h2>Pair it with a picture</h2>
+  <div class="img-grid">{cards}</div>
+  <p><a class="btn" href="/name-card/?occasion=merry-christmas">Put a name on a Christmas card — free</a></p>
+</section>
+<section>
+  <p class="eyebrow">Good to know</p>
+  <h2>Questions</h2>
+  {faq_html(faqs)}
+</section>
+"""
+    ld = faq_ld(faqs) + breadcrumb_ld([("WishPics", "/"), ("Merry Christmas Wishes to Copy", "/merry-christmas-wishes/")])
+    return page("Merry Christmas Wishes to Copy — WhatsApp Messages | WishPics",
+                "Copy-ready Merry Christmas wishes for family, friends and colleagues, short status lines, free Christmas images and a name card maker. Christmas Day 2026: Friday 25 December.",
+                "/merry-christmas-wishes/", body, ld, COPY_SCRIPT,
+                og_image=BASE + img_url(BY_CAT["merry-christmas"][0]), og_alt=BY_CAT["merry-christmas"][0][4])
 
 
 def about_page():
@@ -704,6 +909,8 @@ for _c in CATEGORIES:
 for _im in IMAGES:
     PAGES[f"{_im[1]}/{_im[0]}/index.html"] = image_page(_im)
 PAGES["name-card/index.html"] = name_card_page()
+PAGES["good-morning-wishes-text/index.html"] = good_morning_wishes_page()
+PAGES["merry-christmas-wishes/index.html"] = christmas_wishes_page()
 PAGES["about/index.html"] = about_page()
 PAGES["privacy/index.html"] = privacy_page()
 PAGES["404.html"] = not_found()
@@ -716,8 +923,6 @@ def build():
         with open(path, "w", encoding="utf-8") as f:
             f.write(html)
     urls = [BASE + ("/" if rel == "index.html" else "/" + rel.replace("index.html", "")) for rel in PAGES if rel != "404.html"]
-    # Hand-written copy-ready wishes page (not generated above) stays in the sitemap.
-    urls.append(BASE + "/good-morning-wishes-text/")
     sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     sm += [f"<url><loc>{u}</loc></url>" for u in sorted(urls)]
     sm.append("</urlset>")
