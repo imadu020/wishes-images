@@ -81,15 +81,15 @@
     ctx.shadowColor = "rgba(0,0,0,0.45)"; ctx.shadowBlur = 18; ctx.shadowOffsetY = 4;
     ctx.fillStyle = "#ffffff";
     fitFont(greetSel.value, 118);
-    ctx.fillText(greetSel.value, W / 2, H - 330 * u - 40);
+    ctx.fillText(greetSel.value, W / 2, H - 330 * u - 90);
     var name = (nameInput.value || "Your Name").trim() || "Your Name";
     ctx.fillStyle = "#FFCC80";
     fitFont(name, 96);
-    ctx.fillText(name, W / 2, H - 180 * u - 30);
+    ctx.fillText(name, W / 2, H - 180 * u - 50);
     ctx.shadowColor = "transparent";
     ctx.font = "400 40px Arial, sans-serif";
     ctx.fillStyle = "rgba(255,255,255,0.85)";
-    ctx.fillText("Made free at WishPics", W / 2, H - 84 * u - 10);
+    ctx.fillText("Made free at WishPics", W / 2, H - 84 * u - 16);
   }
   tpls.forEach(function (b) { b.addEventListener("click", function () { pick(b); }); });
   nameInput.addEventListener("input", function () { draw(); saveState(); });
